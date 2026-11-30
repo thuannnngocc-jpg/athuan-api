@@ -730,6 +730,12 @@ local function buildWindow()
     Content.Parent = Main
     pad(Content, 0, 6, 0, 12)
 
+    -- safety: neu tab/button duoc tao truoc khi cua so ton tai thi gan lai
+    for _, t in pairs(Tabs) do
+        if t.frame then pcf(function() t.frame.Parent = Content end) end
+        if t.button then pcf(function() t.button.Parent = Sidebar end) end
+    end
+
     ToastHolder = Instance.new("Frame")
     ToastHolder.Size = UDim2.new(0, 260, 0, 320)
     ToastHolder.Position = UDim2.new(0, 12, 0.5, -160)
@@ -1530,6 +1536,9 @@ local function btn(tab, name, fn) addElement({ T = "button", Tab = tab, F = name
 local function inp(tab, name, key, def, ph) addElement({ T = "input", Tab = tab, F = name, K = key, D = def, P = ph }) end
 local function drp(tab, name, key, opts, def) addElement({ T = "drop", Tab = tab, F = name, K = key, Options = opts, D = def }) end
 local function run(key, fn) Handlers[key] = fn end
+
+---------------------------------------------------------------- ====== BUILD WINDOW (phai dung TRUOC khi add element) ======
+if not Gui then buildWindow() end
 
 ---------------------------------------------------------------- ====== FARM ======
 sec("FARM", "Auto Farm")
@@ -2991,7 +3000,7 @@ btn("HUB", "Thong tin hub", function()
 end)
 
 ---------------------------------------------------------------- ====== BUILD & RUN ======
-buildWindow()
+if not Gui then buildWindow() end
 
 -- tab dau tien
 for name, t in pairs(Tabs) do
