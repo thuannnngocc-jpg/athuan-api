@@ -1,7 +1,8 @@
 --[[====================================================================
-    RedHubX  |  BLOX FRUITS  |  FULL BUILD
-    16 tab - 200+ tinh nang - UI tu dung (khong phu thuoc Rayfield)
-    Hide / Show:  RightShift   (mobile: nut tron goc phai)
+    aThuan Hub  |  BLOX FRUITS  |  COSMIC EDITION
+    Tim vu tru (purple / nebula) - 19 tab - 240+ tinh nang
+    UI tu dung, khong phu thuoc Rayfield
+    Hide / Show:  RightShift   (mobile: nut tron aT)
 ======================================================================]]
 
 local Players           = game:GetService("Players")
@@ -17,19 +18,61 @@ local HttpService       = game:GetService("HttpService")
 local VirtualUser       = game:GetService("VirtualUser")
 local LP                = Players.LocalPlayer
 
----------------------------------------------------------------- theme
+---------------------------------------------------------------- theme (tim vu tru)
+local AppName = "aThuan Hub"
+local AppVer  = "4.0 COSMIC"
+
 local Theme = {
-    BG      = Color3.fromRGB(10, 10, 14),
-    Panel   = Color3.fromRGB(19, 19, 26),
-    Panel2  = Color3.fromRGB(28, 28, 37),
-    Line    = Color3.fromRGB(45, 45, 58),
-    Accent  = Color3.fromRGB(255, 45, 62),
-    Accent2 = Color3.fromRGB(255, 120, 60),
-    Text    = Color3.fromRGB(238, 238, 244),
-    Dim     = Color3.fromRGB(140, 140, 158),
-    Good    = Color3.fromRGB(70, 220, 130),
-    Bad     = Color3.fromRGB(255, 82, 82),
+    BG      = Color3.fromRGB(9, 6, 18),
+    BG2     = Color3.fromRGB(28, 18, 52),
+    Panel   = Color3.fromRGB(21, 15, 38),
+    Panel2  = Color3.fromRGB(35, 25, 62),
+    Line    = Color3.fromRGB(84, 62, 148),
+    Accent  = Color3.fromRGB(168, 85, 247),
+    Accent2 = Color3.fromRGB(236, 72, 153),
+    Accent3 = Color3.fromRGB(99, 102, 241),
+    Text    = Color3.fromRGB(240, 236, 255),
+    Dim     = Color3.fromRGB(158, 148, 192),
+    Good    = Color3.fromRGB(74, 222, 160),
+    Bad     = Color3.fromRGB(248, 113, 113),
+    Gold    = Color3.fromRGB(250, 204, 120),
 }
+
+-- so ghi vat the doi mau theo accent (ban cu doi accent khong repaint duoc gradient/stroke)
+local Reg = {}
+local function reg(obj, kind, prop, extra)
+    if not obj then return obj end
+    Reg[#Reg + 1] = { o = obj, k = kind, p = prop, x = extra }
+    return obj
+end
+
+local function repaintTheme()
+    for _, r in ipairs(Reg) do
+        local o = r.o
+        if o and o.Parent ~= nil then
+            if r.k == "bg" then
+                o[r.p or "BackgroundColor3"] = Theme.Accent
+            elseif r.k == "bg2" then
+                o[r.p or "BackgroundColor3"] = Theme.Accent2
+            elseif r.k == "stroke" then
+                o.Color = Theme.Accent
+            elseif r.k == "text" then
+                o.TextColor3 = Theme.Accent
+            elseif r.k == "grad" then
+                if r.x == "a2a" then
+                    o.Color = ColorSequence.new(Theme.Accent2, Theme.Accent)
+                elseif r.x == "a2a3" then
+                    o.Color = ColorSequence.new(Theme.Accent2, Theme.Accent3)
+                elseif r.x == "a3a" then
+                    o.Color = ColorSequence.new(Theme.Accent3, Theme.Accent)
+                end
+            end
+        end
+    end
+end
+
+-- slider nao da bi nguoi dung dong vao thi moi ap dung (khong ep FOV/brightness khi vua load)
+local Touched = {}
 
 ---------------------------------------------------------------- state
 local Flags   = {}   -- key -> bool / number / string
@@ -241,7 +284,7 @@ local function playSound(id, vol)
     end)
 end
 ---------------------------------------------------------------- UI LIB
-local Gui, Main, Sidebar, Content, ToastHolder, SearchBox, MiniBtn, TitleLabel
+local Gui, Main, Sidebar, Content, ToastHolder, SearchBox, MiniBtn, TitleLabel, StatusLabel, FooterBar
 local Tabs, Items, CurrentTab = {}, {}, nil
 
 local function corner(obj, r)
@@ -292,58 +335,101 @@ local function mkLabel(parent, text, size, color, bold)
 end
 
 ---------------------------------------------------------------- toast
+---------------------------------------------------------------- toast
 local toasts = {}
+local lastToastMsg, lastToastAt = "", 0
 
 local function notify(text, kind, dur)
-    if not ToastHolder then return end
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(0, 250, 0, 40)
-    frame.BackgroundColor3 = Theme.Panel2
-    frame.BorderSizePixel = 0
-    frame.Parent = ToastHolder
-    corner(frame, 8)
-    local s = stroke(frame, kind == "bad" and Theme.Bad or (kind == "good" and Theme.Good or Theme.Accent), 1)
-    s.Thickness = 1.5
+    if not ToastHolder or not ToastHolder.Parent then return end
+    local msg = tostring(text or "")
+    local now = os.clock()
+    if msg == lastToastMsg and (now - lastToastAt) < 0.5 then return end
+    lastToastMsg, lastToastAt = msg, now
+
+    local col = Theme.Accent
+    if kind == "bad" then
+        col = Theme.Bad
+    elseif kind == "good" then
+        col = Theme.Good
+    end
+
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(0, 264, 0, 42)
+    card.BackgroundColor3 = Theme.Panel2
+    card.BackgroundTransparency = 0.05
+    card.BorderSizePixel = 0
+    card.Parent = ToastHolder
+    corner(card, 10)
+
+    local sg = stroke(card, col, 1)
+    sg.Transparency = 0.45
+
+    local g = Instance.new("UIGradient")
+    g.Color = ColorSequence.new(Theme.Panel2, Theme.BG)
+    g.Rotation = 25
+    g.Parent = card
 
     local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(0, 4, 1, -10)
-    bar.Position = UDim2.new(0, 6, 0, 5)
-    bar.BackgroundColor3 = kind == "bad" and Theme.Bad or (kind == "good" and Theme.Good or Theme.Accent)
+    bar.Size = UDim2.new(0, 3, 1, -16)
+    bar.Position = UDim2.new(0, 7, 0, 8)
+    bar.BackgroundColor3 = col
     bar.BorderSizePixel = 0
-    bar.Parent = frame
-    corner(bar, 3)
+    bar.Parent = card
+    corner(bar, 2)
 
-    local lab = mkLabel(frame, text, UDim2.new(1, -22, 1, -8), Theme.Text, false)
-    lab.Position = UDim2.new(0, 16, 0, 4)
+    local lab = mkLabel(card, msg, UDim2.new(1, -30, 1, -8), Theme.Text, false)
+    lab.Position = UDim2.new(0, 18, 0, 4)
+    lab.TextSize = 11
     lab.TextWrapped = true
-    lab.TextSize = 12
+    lab.TextYAlignment = Enum.TextYAlignment.Center
 
-    frame.Position = UDim2.new(0, -270, 0, 0)
-    toasts[#toasts + 1] = frame
-    task.spawn(function()
-        local target = UDim2.new(0, 0, 0, (#toasts - 1) * 46)
-        pcf(function() TweenService:Create(frame, TweenInfo.new(0.28, Enum.EasingStyle.Quart), {Position = target}):Play() end)
-        task.wait(dur or 3)
-        pcf(function() TweenService:Create(frame, TweenInfo.new(0.25), {Position = UDim2.new(0, -280, 0, 0)}):Play() end)
-        task.wait(0.3)
-        pcf(function() frame:Destroy() end)
+    toasts[#toasts + 1] = card
+    local idx = #toasts
+    card.Position = UDim2.new(0, 320, 0, (idx - 1) * 48)
+    pcf(function()
+        TweenService:Create(card, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0, 0, 0, (idx - 1) * 48),
+        }):Play()
+    end)
+
+    task.delay(dur or 3, function()
+        pcf(function()
+            TweenService:Create(card, TweenInfo.new(0.22), {
+                Position = UDim2.new(0, 330, 0, 0),
+                BackgroundTransparency = 1,
+            }):Play()
+        end)
+        task.wait(0.25)
+        pcf(function() card:Destroy() end)
         for i, f in ipairs(toasts) do
-            if f == frame then table.remove(toasts, i) break end
+            if f == card then
+                table.remove(toasts, i)
+                break
+            end
         end
         for i, f in ipairs(toasts) do
-            pcf(function() f.Position = UDim2.new(0, 0, 0, (i - 1) * 46) end)
+            pcf(function() f.Position = UDim2.new(0, 0, 0, (i - 1) * 48) end)
         end
     end)
 end
 
 ---------------------------------------------------------------- element: toggle
+---------------------------------------------------------------- element: toggle
 local function paintToggle(key)
     local ref = Toggles[key]
     if not ref then return end
     local on = Flags[key] and true or false
-    ref.bg.BackgroundColor3 = on and Theme.Accent or Theme.Panel2
-    ref.knob.Position = on and UDim2.new(1, -22, 0, 3) or UDim2.new(0, 3, 0, 3)
+    if ref.grad then
+        ref.grad.Color = on and ColorSequence.new(Theme.Accent2, Theme.Accent) or ColorSequence.new(Theme.Panel2, Theme.Panel2)
+    else
+        ref.bg.BackgroundColor3 = on and Theme.Accent or Theme.Panel2
+    end
+    ref.knob.Position = on and UDim2.new(1, -17, 0, 3) or UDim2.new(0, 3, 0, 3)
     ref.label.TextColor3 = on and Theme.Text or Theme.Dim
+    if ref.stroke then
+        ref.stroke.Color = on and Theme.Accent2 or Theme.Line
+        ref.stroke.Transparency = on and 0.1 or 0.6
+    end
 end
 
 local function setFlag(key, value)
@@ -353,44 +439,59 @@ end
 
 local function makeToggle(parent, spec)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -12, 0, 32)
+    row.Size = UDim2.new(1, -14, 0, 34)
     row.BackgroundColor3 = Theme.Panel
+    row.BackgroundTransparency = 0.2
     row.BorderSizePixel = 0
     row.Parent = parent
-    corner(row, 6)
-    pad(row, 10, 8, 0, 0)
+    corner(row, 8)
 
-    local lab = mkLabel(row, spec.F, UDim2.new(1, -70, 1, 0), Theme.Dim, false)
+    local lab = mkLabel(row, spec.F, UDim2.new(1, -76, 1, 0), Theme.Dim, false)
+    lab.Position = UDim2.new(0, 12, 0, 0)
+    lab.TextSize = 12
     lab.TextTruncate = Enum.TextTruncate.AtEnd
 
     local bg = Instance.new("Frame")
-    bg.Size = UDim2.new(0, 44, 0, 22)
-    bg.Position = UDim2.new(1, -44, 0.5, -11)
+    bg.Size = UDim2.new(0, 40, 0, 20)
+    bg.Position = UDim2.new(1, -52, 0.5, -10)
     bg.BackgroundColor3 = Theme.Panel2
     bg.BorderSizePixel = 0
     bg.Parent = row
-    corner(bg, 11)
-    stroke(bg, Theme.Line, 1)
+    corner(bg, 10)
+    local sg = stroke(bg, Theme.Line, 1)
+    sg.Transparency = 0.6
+
+    local gr = Instance.new("UIGradient")
+    gr.Color = ColorSequence.new(Theme.Panel2, Theme.Panel2)
+    gr.Rotation = 0
+    gr.Parent = bg
 
     local knob = Instance.new("Frame")
-    knob.Size = UDim2.new(0, 16, 0, 16)
+    knob.Size = UDim2.new(0, 14, 0, 14)
     knob.Position = UDim2.new(0, 3, 0, 3)
     knob.BackgroundColor3 = Theme.Text
     knob.BorderSizePixel = 0
     knob.Parent = bg
-    corner(knob, 8)
+    corner(knob, 7)
 
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 1, 0)
-    btn.BackgroundTransparency = 1
-    btn.Text = ""
-    btn.Parent = row
+    local bt = Instance.new("TextButton")
+    bt.Size = UDim2.new(1, 0, 1, 0)
+    bt.BackgroundTransparency = 1
+    bt.Text = ""
+    bt.Parent = row
 
-    Toggles[spec.K] = { bg = bg, knob = knob, label = lab }
+    Toggles[spec.K] = { bg = bg, knob = knob, label = lab, stroke = sg, grad = gr }
     Flags[spec.K] = spec.D or false
     paintToggle(spec.K)
 
-    btn.MouseButton1Click:Connect(function()
+    bt.MouseEnter:Connect(function()
+        pcf(function() row.BackgroundColor3 = Theme.Panel2 end)
+    end)
+    bt.MouseLeave:Connect(function()
+        pcf(function() row.BackgroundColor3 = Theme.Panel end)
+    end)
+
+    bt.MouseButton1Click:Connect(function()
         Flags[spec.K] = not Flags[spec.K]
         paintToggle(spec.K)
         if Flags[spec.K] and spec.OnOn then pcf(spec.OnOn) end
@@ -400,24 +501,30 @@ local function makeToggle(parent, spec)
 end
 
 ---------------------------------------------------------------- element: slider
+---------------------------------------------------------------- element: slider
 local function makeSlider(parent, spec)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -12, 0, 44)
+    row.Size = UDim2.new(1, -14, 0, 46)
     row.BackgroundColor3 = Theme.Panel
+    row.BackgroundTransparency = 0.2
     row.BorderSizePixel = 0
     row.Parent = parent
-    corner(row, 6)
+    corner(row, 8)
 
-    local lab = mkLabel(row, spec.F, UDim2.new(1, -70, 0, 20), Theme.Text, false)
-    lab.Position = UDim2.new(0, 10, 0, 4)
-    local val = mkLabel(row, tostring(spec.D or spec.Min), UDim2.new(0, 60, 0, 20), Theme.Accent, true)
-    val.Position = UDim2.new(1, -68, 0, 4)
+    local lab = mkLabel(row, spec.F, UDim2.new(1, -92, 0, 18), Theme.Text, false)
+    lab.Position = UDim2.new(0, 12, 0, 5)
+    lab.TextSize = 12
+    lab.TextTruncate = Enum.TextTruncate.AtEnd
+
+    local val = mkLabel(row, tostring(spec.D or spec.Min), UDim2.new(0, 70, 0, 18), Theme.Accent, true)
+    val.Position = UDim2.new(1, -82, 0, 5)
     val.TextXAlignment = Enum.TextXAlignment.Right
     val.TextSize = 12
+    reg(val, "text")
 
     local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(1, -20, 0, 6)
-    bar.Position = UDim2.new(0, 10, 0, 30)
+    bar.Size = UDim2.new(1, -24, 0, 5)
+    bar.Position = UDim2.new(0, 12, 0, 32)
     bar.BackgroundColor3 = Theme.Panel2
     bar.BorderSizePixel = 0
     bar.Parent = row
@@ -429,7 +536,8 @@ local function makeSlider(parent, spec)
     fill.BorderSizePixel = 0
     fill.Parent = bar
     corner(fill, 3)
-    grad(fill, Theme.Accent2, Theme.Accent, 0)
+    local fg = grad(fill, Theme.Accent2, Theme.Accent, 0)
+    reg(fg, "grad", nil, "a2a")
 
     local knob = Instance.new("Frame")
     knob.Size = UDim2.new(0, 12, 0, 12)
@@ -439,6 +547,17 @@ local function makeSlider(parent, spec)
     knob.BorderSizePixel = 0
     knob.Parent = bar
     corner(knob, 6)
+    local ks = stroke(knob, Theme.Accent, 2)
+    ks.Transparency = 0.15
+    reg(ks, "stroke")
+
+    -- vung bam cao hon cho mobile (ban cu phai bam trung thanh 5px)
+    local hit = Instance.new("TextButton")
+    hit.Size = UDim2.new(1, 0, 0, 28)
+    hit.Position = UDim2.new(0, 0, 0.5, -14)
+    hit.BackgroundTransparency = 1
+    hit.Text = ""
+    hit.Parent = bar
 
     local min, max = spec.Min or 0, spec.Max or 100
     local value = spec.D or min
@@ -453,31 +572,36 @@ local function makeSlider(parent, spec)
         if value % 1 == 0 then
             val.Text = tostring(math.floor(value))
         else
-            val.Text = string.format("%.2f", value)
+            val.Text = string.format("%.1f", value)
         end
         Flags[spec.K] = value
         if spec.OnChange then pcf(spec.OnChange, value) end
     end
 
-    Sliders[spec.K] = { set = apply, get = function() return value end }
+    Sliders[spec.K] = {
+        set = function(v)
+            Touched[spec.K] = true
+            apply(v)
+        end,
+        get = function() return value end,
+    }
     apply(value)
 
     local dragging = false
     local function fromX(x)
         local abs = bar.AbsolutePosition.X
         local w = bar.AbsoluteSize.X
-        if w <= 1 then return end
+        if not w or w <= 1 then return end
+        Touched[spec.K] = true
         apply(min + (max - min) * math.clamp((x - abs) / w, 0, 1))
     end
 
-    for _, obj in ipairs({ bar, knob }) do
-        obj.InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                dragging = true
-                fromX(input.Position.X)
-            end
-        end)
-    end
+    hit.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            fromX(input.Position.X)
+        end
+    end)
     track(UIS.InputChanged:Connect(function(input)
         if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             fromX(input.Position.X)
@@ -492,19 +616,46 @@ local function makeSlider(parent, spec)
 end
 
 ---------------------------------------------------------------- element: button
+---------------------------------------------------------------- element: button
 local function makeButton(parent, spec)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -12, 0, 32)
+    btn.Size = UDim2.new(1, -14, 0, 34)
     btn.BackgroundColor3 = Theme.Panel2
+    btn.BackgroundTransparency = 0.12
     btn.BorderSizePixel = 0
     btn.Text = spec.F
     btn.Font = Enum.Font.GothamMedium
-    btn.TextSize = 13
+    btn.TextSize = 12
     btn.TextColor3 = Theme.Text
-    btn.AutoButtonColor = true
+    btn.AutoButtonColor = false
     btn.Parent = parent
-    corner(btn, 6)
-    stroke(btn, Theme.Line, 1)
+    corner(btn, 8)
+
+    local sg = stroke(btn, Theme.Line, 1)
+    sg.Transparency = 0.55
+
+    local g = Instance.new("UIGradient")
+    g.Color = ColorSequence.new(Theme.Panel2, Theme.Panel)
+    g.Rotation = 0
+    g.Parent = btn
+
+    btn.MouseEnter:Connect(function()
+        pcf(function()
+            btn.BackgroundTransparency = 0
+            sg.Transparency = 0.1
+            sg.Color = Theme.Accent
+            btn.TextColor3 = Color3.new(1, 1, 1)
+        end)
+    end)
+    btn.MouseLeave:Connect(function()
+        pcf(function()
+            btn.BackgroundTransparency = 0.12
+            sg.Transparency = 0.55
+            sg.Color = Theme.Line
+            btn.TextColor3 = Theme.Text
+        end)
+    end)
+
     btn.MouseButton1Click:Connect(function()
         if spec.OnClick then
             local ok, err = pcall(spec.OnClick)
@@ -515,35 +666,40 @@ local function makeButton(parent, spec)
 end
 
 ---------------------------------------------------------------- element: textbox
+---------------------------------------------------------------- element: textbox
 local function makeInput(parent, spec)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -12, 0, 34)
+    row.Size = UDim2.new(1, -14, 0, 36)
     row.BackgroundColor3 = Theme.Panel
+    row.BackgroundTransparency = 0.2
     row.BorderSizePixel = 0
     row.Parent = parent
-    corner(row, 6)
-    pad(row, 10, 8, 0, 0)
+    corner(row, 8)
 
-    local lab = mkLabel(row, spec.F, UDim2.new(0, 110, 1, 0), Theme.Dim, false)
-    lab.TextSize = 12
+    local lab = mkLabel(row, spec.F, UDim2.new(1, -118, 0, 14), Theme.Dim, false)
+    lab.Position = UDim2.new(0, 12, 0, 3)
+    lab.TextSize = 10
+    lab.TextTruncate = Enum.TextTruncate.AtEnd
 
     local box = Instance.new("TextBox")
-    box.Size = UDim2.new(1, -118, 0, 24)
-    box.Position = UDim2.new(0, 114, 0.5, -12)
-    box.BackgroundColor3 = Theme.Panel2
-    box.BorderSizePixel = 0
+    box.Size = UDim2.new(1, -24, 0, 16)
+    box.Position = UDim2.new(0, 12, 0, 17)
+    box.BackgroundTransparency = 1
     box.Text = spec.D or ""
     box.PlaceholderText = spec.P or "..."
     box.TextColor3 = Theme.Text
     box.PlaceholderColor3 = Theme.Dim
     box.Font = Enum.Font.Gotham
     box.TextSize = 12
+    box.TextXAlignment = Enum.TextXAlignment.Left
     box.ClearTextOnFocus = false
     box.Parent = row
-    corner(box, 5)
-    pad(box, 6, 6, 0, 0)
 
     Flags[spec.K] = spec.D or ""
+    -- ban cu chi luu khi mat focus -> bam nut luon thi mat gia tri
+    box:GetPropertyChangedSignal("Text"):Connect(function()
+        Flags[spec.K] = box.Text
+    end)
     box.FocusLost:Connect(function()
         Flags[spec.K] = box.Text
         if spec.OnChange then pcf(spec.OnChange, box.Text) end
@@ -552,29 +708,32 @@ local function makeInput(parent, spec)
 end
 
 ---------------------------------------------------------------- element: dropdown
+---------------------------------------------------------------- element: dropdown
 local function makeDrop(parent, spec)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -12, 0, 32)
+    row.Size = UDim2.new(1, -14, 0, 40)
     row.BackgroundColor3 = Theme.Panel
+    row.BackgroundTransparency = 0.2
     row.BorderSizePixel = 0
     row.Parent = parent
-    corner(row, 6)
-    pad(row, 10, 8, 0, 0)
+    corner(row, 8)
 
-    local lab = mkLabel(row, spec.F, UDim2.new(0, 110, 1, 0), Theme.Text, false)
-    lab.TextSize = 12
+    local lab = mkLabel(row, spec.F, UDim2.new(1, -24, 0, 13), Theme.Dim, false)
+    lab.Position = UDim2.new(0, 12, 0, 3)
+    lab.TextSize = 10
+    lab.TextTruncate = Enum.TextTruncate.AtEnd
 
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -118, 0, 22)
-    btn.Position = UDim2.new(0, 114, 0.5, -11)
-    btn.BackgroundColor3 = Theme.Panel2
-    btn.BorderSizePixel = 0
+    btn.Size = UDim2.new(1, -24, 0, 18)
+    btn.Position = UDim2.new(0, 12, 0, 17)
+    btn.BackgroundTransparency = 1
     btn.Font = Enum.Font.GothamMedium
     btn.TextSize = 12
     btn.TextColor3 = Theme.Accent
-    btn.Text = spec.Options[spec.D or 1]
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Text = tostring(spec.Options[spec.D or 1])
     btn.Parent = row
-    corner(btn, 5)
+    reg(btn, "text")
 
     local idx = spec.D or 1
     DropRefs[spec.K] = { label = btn, options = spec.Options, index = idx }
@@ -583,7 +742,7 @@ local function makeDrop(parent, spec)
     btn.MouseButton1Click:Connect(function()
         idx = idx + 1
         if idx > #spec.Options then idx = 1 end
-        btn.Text = spec.Options[idx]
+        btn.Text = tostring(spec.Options[idx])
         DropRefs[spec.K].index = idx
         Flags[spec.K] = spec.Options[idx]
         if spec.OnChange then pcf(spec.OnChange, spec.Options[idx]) end
@@ -592,178 +751,392 @@ local function makeDrop(parent, spec)
 end
 
 ---------------------------------------------------------------- element: section
+---------------------------------------------------------------- element: section
 local function makeSection(parent, text)
     local holder = Instance.new("Frame")
-    holder.Size = UDim2.new(1, -12, 0, 30)
+    holder.Size = UDim2.new(1, -14, 0, 28)
     holder.BackgroundTransparency = 1
     holder.Parent = parent
 
+    local dia = Instance.new("Frame")
+    dia.Size = UDim2.new(0, 6, 0, 6)
+    dia.Position = UDim2.new(0, 2, 0.5, -3)
+    dia.BackgroundColor3 = Theme.Accent2
+    dia.BorderSizePixel = 0
+    dia.Rotation = 45
+    dia.Parent = holder
+    reg(dia, "bg2")
+
+    local lab = mkLabel(holder, string.upper(text), UDim2.new(1, -20, 1, 0), Theme.Accent, true)
+    lab.Position = UDim2.new(0, 16, 0, 0)
+    lab.TextSize = 11
+    reg(lab, "text")
+
     local line = Instance.new("Frame")
-    line.Size = UDim2.new(1, 0, 0, 1)
-    line.Position = UDim2.new(0, 0, 0, 22)
+    line.Size = UDim2.new(1, -16, 0, 1)
+    line.Position = UDim2.new(0, 16, 1, -1)
     line.BackgroundColor3 = Theme.Line
     line.BorderSizePixel = 0
     line.Parent = holder
-
-    local lab = mkLabel(holder, string.upper(text), UDim2.new(1, 0, 0, 20), Theme.Accent, true)
-    lab.TextSize = 12
+    local lg = grad(line, Theme.Line, Theme.BG, 0)
+    lg.Transparency = NumberSequence.new(0, 1)
     return holder
 end
 
+---------------------------------------------------------------- tab control
+local tabIndex = 0
+local NoResult
+
+local function paintTabButtons()
+    for name, t in pairs(Tabs) do
+        local active = (name == CurrentTab)
+        if t.button then
+            t.button.BackgroundColor3 = active and Theme.Accent or Theme.Panel2
+            t.button.BackgroundTransparency = active and 0 or 0.62
+            t.button.TextColor3 = active and Color3.new(1, 1, 1) or Theme.Dim
+        end
+        if t.bar then t.bar.Visible = active end
+    end
+end
+
+local function showTab(name)
+    if not Tabs[name] then return end
+    CurrentTab = name
+    if SearchBox and SearchBox.Text ~= "" then SearchBox.Text = "" end
+    for n, t in pairs(Tabs) do t.frame.Visible = (n == name) end
+    for _, it in ipairs(Items) do it.frame.Visible = true end
+    if NoResult then NoResult.Visible = false end
+    paintTabButtons()
+    local fr = Tabs[name].frame
+    if fr then
+        fr.Position = UDim2.new(0, 12, 0, 0)
+        pcf(function()
+            TweenService:Create(fr, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Position = UDim2.new(0, 0, 0, 0),
+            }):Play()
+        end)
+    end
+end
+
+local function refreshSearch()
+    if not SearchBox then return end
+    local q = string.lower(SearchBox.Text or "")
+    if q == "" then
+        for _, it in ipairs(Items) do it.frame.Visible = true end
+        for n, t in pairs(Tabs) do t.frame.Visible = (n == CurrentTab) end
+        if NoResult then NoResult.Visible = false end
+        return
+    end
+    local firstTab, total, curHit = nil, 0, false
+    for _, it in ipairs(Items) do
+        local m = string.find(string.lower(it.name), q, 1, true) ~= nil
+        it.frame.Visible = m
+        if m then
+            total = total + 1
+            if not firstTab then firstTab = it.tab end
+            if it.tab == CurrentTab then curHit = true end
+        end
+    end
+    if not curHit and firstTab then CurrentTab = firstTab end
+    for n, t in pairs(Tabs) do t.frame.Visible = (n == CurrentTab) end
+    if NoResult then NoResult.Visible = (total == 0) end
+    paintTabButtons()
+end
+
+---------------------------------------------------------------- build main window
 ---------------------------------------------------------------- build main window
 local function buildWindow()
     if Gui then pcf(function() Gui:Destroy() end) end
 
     Gui = Instance.new("ScreenGui")
-    Gui.Name = "RedHubX"
+    Gui.Name = "aThuanHub"
     Gui.ResetOnSpawn = false
     Gui.IgnoreGuiInset = true
+    Gui.DisplayOrder = 999
     Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     pcf(function() Gui.Parent = game:GetService("CoreGui") end)
     if not Gui.Parent then Gui.Parent = LP:WaitForChild("PlayerGui") end
 
+    local mobile = UIS.TouchEnabled and not UIS.KeyboardEnabled
+
     Main = Instance.new("Frame")
-    Main.Size = UDim2.new(0, 600, 0, 400)
-    Main.Position = UDim2.new(0.5, -300, 0.5, -200)
+    Main.Name = "Root"
+    Main.Size = UDim2.new(0, 620, 0, 430)
+    Main.Position = UDim2.new(0.5, -310, 0.5, -215)
     Main.BackgroundColor3 = Theme.BG
     Main.BorderSizePixel = 0
     Main.ClipsDescendants = true
     Main.Parent = Gui
-    corner(Main, 12)
-    stroke(Main, Theme.Accent, 1.5)
-    grad(Main, Color3.fromRGB(22, 22, 30), Theme.BG, 90)
+    corner(Main, 16)
 
+    local mstroke = stroke(Main, Theme.Accent, 1.5)
+    mstroke.Transparency = 0.2
+    reg(mstroke, "stroke")
+
+    local bgGrad = Instance.new("UIGradient")
+    bgGrad.Color = ColorSequence.new(Theme.BG2, Theme.BG)
+    bgGrad.Rotation = 115
+    bgGrad.Parent = Main
+
+    -- tang van tinh (nebula)
+    local function nebula(sz, px, py, col, tr)
+        local f = Instance.new("Frame")
+        f.Size = UDim2.new(0, sz, 0, sz)
+        f.Position = px
+        f.BackgroundColor3 = col
+        f.BackgroundTransparency = tr
+        f.BorderSizePixel = 0
+        f.Parent = Main
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(1, 0)
+        c.Parent = f
+        return f
+    end
+    nebula(330, UDim2.new(0, -130, 0, -150), Theme.Accent, 0.93)
+    nebula(300, UDim2.new(1, -150, 1, -140), Theme.Accent2, 0.95)
+    nebula(240, UDim2.new(0.45, 0, -0.15, 0), Theme.Accent3, 0.95)
+
+    local starHolder = Instance.new("Frame")
+    starHolder.Name = "Stars"
+    starHolder.Size = UDim2.new(1, 0, 1, 0)
+    starHolder.BackgroundTransparency = 1
+    starHolder.ClipsDescendants = true
+    starHolder.Parent = Main
+
+    local stars = {}
+    for i = 1, 54 do
+        local s = Instance.new("Frame")
+        local sz = math.random(1, 3)
+        s.Size = UDim2.new(0, sz, 0, sz)
+        s.Position = UDim2.new(math.random() * 0.97, 0, math.random() * 0.97, 0)
+        local pick = i % 8
+        if pick == 0 then
+            s.BackgroundColor3 = Theme.Accent2
+        elseif pick == 1 then
+            s.BackgroundColor3 = Theme.Accent3
+        elseif pick == 2 then
+            s.BackgroundColor3 = Theme.Accent
+        else
+            s.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        end
+        s.BackgroundTransparency = 0.15 + math.random() * 0.55
+        s.BorderSizePixel = 0
+        s.Parent = starHolder
+        corner(s, 3)
+        stars[#stars + 1] = s
+    end
+
+    task.spawn(function()
+        while not Unloaded do
+            local s = stars[math.random(1, #stars)]
+            if s then
+                pcf(function()
+                    TweenService:Create(s, TweenInfo.new(0.7 + math.random()), {
+                        BackgroundTransparency = 0.05 + math.random() * 0.7,
+                    }):Play()
+                end)
+            end
+            task.wait(0.18)
+        end
+    end)
+
+    -- header
     local header = Instance.new("Frame")
-    header.Size = UDim2.new(1, 0, 0, 40)
+    header.Name = "Header"
+    header.Size = UDim2.new(1, 0, 0, 58)
     header.BackgroundColor3 = Theme.Panel
+    header.BackgroundTransparency = 0.1
     header.BorderSizePixel = 0
     header.Parent = Main
-    corner(header, 12)
 
-    local hfix = Instance.new("Frame")
-    hfix.Size = UDim2.new(1, 0, 0, 12)
-    hfix.Position = UDim2.new(0, 0, 1, -12)
-    hfix.BackgroundColor3 = Theme.Panel
-    hfix.BorderSizePixel = 0
-    hfix.Parent = header
+    local hg = Instance.new("UIGradient")
+    hg.Color = ColorSequence.new(Color3.fromRGB(62, 34, 104), Theme.BG)
+    hg.Rotation = 0
+    hg.Parent = header
 
-    local dot = Instance.new("Frame")
-    dot.Size = UDim2.new(0, 8, 0, 8)
-    dot.Position = UDim2.new(0, 14, 0.5, -4)
-    dot.BackgroundColor3 = Theme.Accent
-    dot.BorderSizePixel = 0
-    dot.Parent = header
-    corner(dot, 4)
+    local logo = Instance.new("Frame")
+    logo.Size = UDim2.new(0, 34, 0, 34)
+    logo.Position = UDim2.new(0, 16, 0.5, -17)
+    logo.BackgroundColor3 = Theme.Accent
+    logo.BorderSizePixel = 0
+    logo.Parent = header
+    corner(logo, 11)
+    local lg = grad(logo, Theme.Accent2, Theme.Accent3, 45)
+    reg(lg, "grad", nil, "a2a3")
 
-    TitleLabel = mkLabel(header, "RedHubX  |  BLOX FRUITS", UDim2.new(0, 260, 1, 0), Theme.Text, true)
-    TitleLabel.Position = UDim2.new(0, 28, 0, 0)
-    TitleLabel.TextSize = 14
+    local lt = mkLabel(logo, "aT", UDim2.new(1, 0, 1, 0), Color3.new(1, 1, 1), true)
+    lt.TextXAlignment = Enum.TextXAlignment.Center
+    lt.TextYAlignment = Enum.TextYAlignment.Center
+    lt.TextSize = 14
+
+    TitleLabel = mkLabel(header, AppName, UDim2.new(0, 210, 0, 22), Theme.Text, true)
+    TitleLabel.Position = UDim2.new(0, 58, 0, 9)
+    TitleLabel.TextSize = 17
+
+    local subLab = mkLabel(header, "BLOX FRUITS   ·   " .. AppVer, UDim2.new(0, 210, 0, 14), Theme.Dim, false)
+    subLab.Position = UDim2.new(0, 59, 0, 31)
+    subLab.TextSize = 10
+
+    local hline = Instance.new("Frame")
+    hline.Size = UDim2.new(1, 0, 0, 2)
+    hline.Position = UDim2.new(0, 0, 1, -2)
+    hline.BackgroundColor3 = Theme.Accent
+    hline.BorderSizePixel = 0
+    hline.Parent = header
+    local hlg = grad(hline, Theme.Accent, Theme.Accent2, 0)
+    reg(hlg, "grad", nil, "a2a")
 
     SearchBox = Instance.new("TextBox")
-    SearchBox.Size = UDim2.new(0, 160, 0, 24)
-    SearchBox.Position = UDim2.new(1, -270, 0.5, -12)
+    SearchBox.Size = UDim2.new(0, 168, 0, 26)
+    SearchBox.Position = UDim2.new(1, -232, 0.5, -13)
     SearchBox.BackgroundColor3 = Theme.Panel2
+    SearchBox.BackgroundTransparency = 0.25
     SearchBox.BorderSizePixel = 0
     SearchBox.PlaceholderText = "Tim tinh nang..."
     SearchBox.Text = ""
     SearchBox.TextColor3 = Theme.Text
     SearchBox.PlaceholderColor3 = Theme.Dim
     SearchBox.Font = Enum.Font.Gotham
-    SearchBox.TextSize = 12
+    SearchBox.TextSize = 11
     SearchBox.ClearTextOnFocus = false
+    SearchBox.TextXAlignment = Enum.TextXAlignment.Left
     SearchBox.Parent = header
-    corner(SearchBox, 6)
+    corner(SearchBox, 8)
     pad(SearchBox, 8, 8, 0, 0)
+    local ss = stroke(SearchBox, Theme.Line, 1)
+    ss.Transparency = 0.5
 
     local function headerBtn(txt, x, col, fn)
         local b = Instance.new("TextButton")
-        b.Size = UDim2.new(0, 24, 0, 24)
-        b.Position = UDim2.new(1, x, 0.5, -12)
+        b.Size = UDim2.new(0, 26, 0, 26)
+        b.Position = UDim2.new(1, x, 0.5, -13)
         b.BackgroundColor3 = Theme.Panel2
+        b.BackgroundTransparency = 0.35
         b.BorderSizePixel = 0
         b.Text = txt
         b.Font = Enum.Font.GothamBold
-        b.TextSize = 13
+        b.TextSize = 14
         b.TextColor3 = col
+        b.AutoButtonColor = false
         b.Parent = header
-        corner(b, 6)
+        corner(b, 8)
+        b.MouseEnter:Connect(function() pcf(function() b.BackgroundTransparency = 0 end) end)
+        b.MouseLeave:Connect(function() pcf(function() b.BackgroundTransparency = 0.35 end) end)
         b.MouseButton1Click:Connect(fn)
         return b
     end
 
-    headerBtn("-", -46, Theme.Text, function()
+    headerBtn("-", -52, Theme.Text, function()
         Main.Visible = false
         MiniBtn.Visible = true
     end)
-    headerBtn("x", -16, Theme.Bad, function()
+    headerBtn("x", -20, Theme.Bad, function()
         Main.Visible = false
         MiniBtn.Visible = true
     end)
 
+    -- sidebar
     Sidebar = Instance.new("ScrollingFrame")
-    Sidebar.Size = UDim2.new(0, 140, 1, -50)
-    Sidebar.Position = UDim2.new(0, 8, 0, 46)
+    Sidebar.Name = "Sidebar"
+    Sidebar.Size = UDim2.new(0, 136, 1, -100)
+    Sidebar.Position = UDim2.new(0, 12, 0, 68)
     Sidebar.BackgroundColor3 = Theme.Panel
+    Sidebar.BackgroundTransparency = 0.35
     Sidebar.BorderSizePixel = 0
-    Sidebar.ScrollBarThickness = 3
+    Sidebar.ScrollBarThickness = 2
     Sidebar.ScrollBarImageColor3 = Theme.Accent
     Sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
     Sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Sidebar.ScrollBarImageTransparency = 0.4
     Sidebar.Parent = Main
-    corner(Sidebar, 8)
-    pad(Sidebar, 4, 4, 6, 6)
+    corner(Sidebar, 12)
+    pad(Sidebar, 6, 6, 8, 8)
+    stroke(Sidebar, Theme.Line, 1).Transparency = 0.75
 
     local sideList = Instance.new("UIListLayout")
     sideList.Padding = UDim.new(0, 4)
     sideList.SortOrder = Enum.SortOrder.LayoutOrder
     sideList.Parent = Sidebar
 
+    -- content
     Content = Instance.new("ScrollingFrame")
-    Content.Size = UDim2.new(1, -160, 1, -50)
-    Content.Position = UDim2.new(0, 152, 0, 46)
-    Content.BackgroundTransparency = 1
+    Content.Name = "Content"
+    Content.Size = UDim2.new(1, -168, 1, -100)
+    Content.Position = UDim2.new(0, 156, 0, 68)
+    Content.BackgroundColor3 = Theme.Panel
+    Content.BackgroundTransparency = 0.45
     Content.BorderSizePixel = 0
     Content.ScrollBarThickness = 3
     Content.ScrollBarImageColor3 = Theme.Accent
     Content.CanvasSize = UDim2.new(0, 0, 0, 0)
     Content.AutomaticCanvasSize = Enum.AutomaticSize.Y
     Content.Parent = Main
-    pad(Content, 0, 6, 0, 12)
+    corner(Content, 12)
+    pad(Content, 8, 10, 10, 12)
+    stroke(Content, Theme.Line, 1).Transparency = 0.7
 
-    -- safety: neu tab/button duoc tao truoc khi cua so ton tai thi gan lai
-    for _, t in pairs(Tabs) do
-        if t.frame then pcf(function() t.frame.Parent = Content end) end
-        if t.button then pcf(function() t.button.Parent = Sidebar end) end
-    end
+    NoResult = mkLabel(Main, "Khong tim thay tinh nang nao", UDim2.new(0, 300, 0, 20), Theme.Dim, false)
+    NoResult.AnchorPoint = Vector2.new(0.5, 0.5)
+    NoResult.Position = UDim2.new(0.6, 0, 0.5, 0)
+    NoResult.TextXAlignment = Enum.TextXAlignment.Center
+    NoResult.TextSize = 12
+    NoResult.Visible = false
 
+    -- footer
+    FooterBar = Instance.new("Frame")
+    FooterBar.Size = UDim2.new(1, 0, 0, 22)
+    FooterBar.Position = UDim2.new(0, 0, 1, -22)
+    FooterBar.BackgroundColor3 = Theme.Panel
+    FooterBar.BackgroundTransparency = 0.45
+    FooterBar.BorderSizePixel = 0
+    FooterBar.Parent = Main
+
+    local fl = mkLabel(FooterBar, AppName .. "  " .. AppVer, UDim2.new(0, 180, 1, 0), Theme.Dim, false)
+    fl.Position = UDim2.new(0, 12, 0, 0)
+    fl.TextSize = 10
+
+    StatusLabel = mkLabel(FooterBar, "Dang khoi tao...", UDim2.new(0, 240, 1, 0), Theme.Text, false)
+    StatusLabel.Position = UDim2.new(0.5, -120, 0, 0)
+    StatusLabel.TextSize = 10
+    StatusLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+    local fr = mkLabel(FooterBar, "RightShift  an/hien   ·   keo header de di chuyen", UDim2.new(0, 260, 1, 0), Theme.Dim, false)
+    fr.Position = UDim2.new(1, -272, 0, 0)
+    fr.TextSize = 10
+    fr.TextXAlignment = Enum.TextXAlignment.Right
+
+    -- toast
     ToastHolder = Instance.new("Frame")
-    ToastHolder.Size = UDim2.new(0, 260, 0, 320)
-    ToastHolder.Position = UDim2.new(0, 12, 0.5, -160)
+    ToastHolder.Name = "Toasts"
+    ToastHolder.Size = UDim2.new(0, 272, 0, 380)
+    ToastHolder.Position = UDim2.new(1, -288, 0, 12)
     ToastHolder.BackgroundTransparency = 1
     ToastHolder.Parent = Gui
-    local tl = Instance.new("UIListLayout")
-    tl.Padding = UDim.new(0, 6)
-    tl.SortOrder = Enum.SortOrder.LayoutOrder
-    tl.Parent = ToastHolder
 
+    -- nut thu nho (RX -> aT)
     MiniBtn = Instance.new("TextButton")
-    MiniBtn.Size = UDim2.new(0, 46, 0, 46)
-    MiniBtn.Position = UDim2.new(1, -60, 0.5, 100)
+    MiniBtn.Size = UDim2.new(0, 48, 0, 48)
+    MiniBtn.Position = UDim2.new(1, -64, 0.5, 100)
     MiniBtn.BackgroundColor3 = Theme.Accent
     MiniBtn.BorderSizePixel = 0
-    MiniBtn.Text = "RX"
+    MiniBtn.Text = "aT"
     MiniBtn.Font = Enum.Font.GothamBold
     MiniBtn.TextSize = 15
     MiniBtn.TextColor3 = Color3.new(1, 1, 1)
     MiniBtn.Visible = false
     MiniBtn.Parent = Gui
-    corner(MiniBtn, 23)
-    stroke(MiniBtn, Theme.Accent2, 2)
+    corner(MiniBtn, 24)
+    local mg = grad(MiniBtn, Theme.Accent2, Theme.Accent3, 45)
+    reg(mg, "grad", nil, "a2a3")
+    local ms = stroke(MiniBtn, Theme.Accent2, 2)
+    ms.Transparency = 0.25
+
     MiniBtn.MouseButton1Click:Connect(function()
         Main.Visible = true
         MiniBtn.Visible = false
     end)
 
+    -- keo tha
     local mDrag, mStart, mOrigin
     MiniBtn.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -775,7 +1148,9 @@ local function buildWindow()
     track(UIS.InputChanged:Connect(function(input)
         if mDrag and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local d = input.Position - mStart
-            MiniBtn.Position = UDim2.new(mOrigin.X.Scale, mOrigin.X.Offset + d.X, mOrigin.Y.Scale, mOrigin.Y.Offset + d.Y)
+            local maxX = (Gui.AbsoluteSize.X > 1) and (Gui.AbsoluteSize.X - 52) or 2000
+            local maxY = (Gui.AbsoluteSize.Y > 1) and (Gui.AbsoluteSize.Y - 52) or 2000
+            MiniBtn.Position = UDim2.new(0, math.clamp(mOrigin.X.Offset + d.X, 0, maxX), 0, math.clamp(mOrigin.Y.Offset + d.Y, 0, maxY))
         end
     end))
     track(UIS.InputEnded:Connect(function(input)
@@ -804,29 +1179,45 @@ local function buildWindow()
         end
     end))
 
-    if UIS.TouchEnabled and not UIS.KeyboardEnabled then
-        Main.Size = UDim2.new(0, 360, 0, 320)
-        Main.Position = UDim2.new(0.5, -180, 0.5, -160)
-        Sidebar.Size = UDim2.new(0, 96, 1, -50)
-        Content.Size = UDim2.new(1, -112, 1, -50)
-        Content.Position = UDim2.new(0, 104, 0, 46)
-        SearchBox.Size = UDim2.new(0, 90, 0, 24)
-        SearchBox.Position = UDim2.new(1, -190, 0.5, -12)
-        TitleLabel.Text = "RedHubX"
+    if mobile then
+        Main.Size = UDim2.new(0, 424, 0, 300)
+        Main.Position = UDim2.new(0.5, -212, 0.5, -150)
+        Sidebar.Size = UDim2.new(0, 96, 1, -92)
+        Sidebar.Position = UDim2.new(0, 8, 0, 60)
+        Content.Size = UDim2.new(1, -112, 1, -92)
+        Content.Position = UDim2.new(0, 104, 0, 60)
+        SearchBox.Size = UDim2.new(0, 92, 0, 24)
+        SearchBox.Position = UDim2.new(1, -168, 0.5, -12)
+        TitleLabel.TextSize = 14
+        TitleLabel.Size = UDim2.new(0, 150, 0, 22)
+        subLab.Visible = false
+        fr.Visible = false
+        StatusLabel.TextSize = 9
+        FooterBar.Size = UDim2.new(1, 0, 0, 20)
+        FooterBar.Position = UDim2.new(0, 0, 1, -20)
+        NoResult.Position = UDim2.new(0.56, 0, 0.5, 0)
     end
 
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
-        local q = string.lower(SearchBox.Text)
-        for _, it in ipairs(Items) do
-            if q == "" then
-                it.frame.Visible = (it.tab == CurrentTab)
-            else
-                it.frame.Visible = string.find(string.lower(it.name), q, 1, true) ~= nil
-            end
+        pcf(refreshSearch)
+    end)
+
+    -- footer cap nhat trang thai
+    task.spawn(function()
+        while not Unloaded do
+            pcf(function()
+                if not StatusLabel or not StatusLabel.Parent then return end
+                local hum = getHum()
+                local hp = 0
+                if hum then hp = math.floor(hum.Health) end
+                StatusLabel.Text = tostring(LP.Name) .. "  ·  Lv " .. tostring(Flags.last_level or "?") .. "  ·  HP " .. tostring(hp)
+            end)
+            task.wait(2)
         end
     end)
 end
 
+---------------------------------------------------------------- add element
 ---------------------------------------------------------------- add element
 local function addElement(spec)
     local tab = spec.Tab
@@ -835,7 +1226,7 @@ local function addElement(spec)
         frame.Size = UDim2.new(1, 0, 1, 0)
         frame.BackgroundTransparency = 1
         frame.BorderSizePixel = 0
-        frame.ScrollBarThickness = 3
+        frame.ScrollBarThickness = 2
         frame.ScrollBarImageColor3 = Theme.Accent
         frame.CanvasSize = UDim2.new(0, 0, 0, 0)
         frame.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -846,29 +1237,41 @@ local function addElement(spec)
         lay.SortOrder = Enum.SortOrder.LayoutOrder
         lay.Parent = frame
 
+        tabIndex = tabIndex + 1
         local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(1, 0, 0, 30)
+        btn.Size = UDim2.new(1, 0, 0, 32)
         btn.BackgroundColor3 = Theme.Panel2
-        btn.BackgroundTransparency = 0.4
+        btn.BackgroundTransparency = 0.62
         btn.BorderSizePixel = 0
         btn.Text = tab
         btn.Font = Enum.Font.GothamMedium
-        btn.TextSize = 12
+        btn.TextSize = 11
         btn.TextColor3 = Theme.Dim
-        btn.AutoButtonColor = true
+        btn.AutoButtonColor = false
+        btn.LayoutOrder = tabIndex
         btn.Parent = Sidebar
-        corner(btn, 6)
-        btn.MouseButton1Click:Connect(function()
-            for name, t in pairs(Tabs) do
-                t.frame.Visible = (name == tab)
-                t.button.BackgroundColor3 = (name == tab) and Theme.Accent or Theme.Panel2
-                t.button.BackgroundTransparency = (name == tab) and 0 or 0.4
-                t.button.TextColor3 = (name == tab) and Color3.new(1, 1, 1) or Theme.Dim
-            end
-            CurrentTab = tab
-            SearchBox.Text = ""
+        corner(btn, 8)
+
+        local bar = Instance.new("Frame")
+        bar.Size = UDim2.new(0, 3, 0, 15)
+        bar.Position = UDim2.new(0, 3, 0.5, -7)
+        bar.BackgroundColor3 = Color3.new(1, 1, 1)
+        bar.BorderSizePixel = 0
+        bar.Visible = false
+        bar.Parent = btn
+        corner(bar, 2)
+
+        btn.MouseEnter:Connect(function()
+            if CurrentTab ~= tab then pcf(function() btn.BackgroundTransparency = 0.4 end) end
         end)
-        Tabs[tab] = { frame = frame, button = btn }
+        btn.MouseLeave:Connect(function()
+            if CurrentTab ~= tab then pcf(function() btn.BackgroundTransparency = 0.62 end) end
+        end)
+        btn.MouseButton1Click:Connect(function()
+            pcf(showTab, tab)
+        end)
+
+        Tabs[tab] = { frame = frame, button = btn, bar = bar }
     end
 
     local t = Tabs[tab]
@@ -1481,19 +1884,24 @@ local function showInventory()
 end
 
 ---------------------------------------------------------------- CONFIG
+---------------------------------------------------------------- CONFIG
+local CFG_FILE = "aThuanHub_BF.json"
+local CFG_OLD = "RedHubX_BF.json"
+
 local function saveConfig()
+    if not writefile then
+        notify("Executor khong ho tro writefile", "bad")
+        return
+    end
     local data = { flags = {}, saved = os.time() }
     for k, v in pairs(Flags) do
         if type(v) ~= "table" then data.flags[k] = v end
     end
     local ok = pcf(function()
-        writefile("RedHubX_BF.json", HttpService:JSONEncode(data))
+        writefile(CFG_FILE, HttpService:JSONEncode(data))
+        return true
     end)
-    if ok and writefile then
-        notify("Da luu config", "good")
-    else
-        notify("Executor khong ho tro writefile", "bad")
-    end
+    notify(ok and "Da luu config" or "Luu config that bai", ok and "good" or "bad")
 end
 
 local function loadConfig()
@@ -1501,13 +1909,17 @@ local function loadConfig()
         notify("Executor khong ho tro readfile", "bad")
         return
     end
-    local ok, raw = pcf(function() return readfile("RedHubX_BF.json") end)
-    if not ok or not raw then
+    local raw = pcf(function()
+        if isfile(CFG_FILE) then return readfile(CFG_FILE) end
+        if isfile(CFG_OLD) then return readfile(CFG_OLD) end
+        return nil
+    end)
+    if not raw then
         notify("Chua co config", "bad")
         return
     end
-    local ok2, data = pcf(function() return HttpService:JSONDecode(raw) end)
-    if not ok2 or not data or not data.flags then
+    local data = pcf(function() return HttpService:JSONDecode(raw) end)
+    if type(data) ~= "table" or type(data.flags) ~= "table" then
         notify("Config loi", "bad")
         return
     end
@@ -1520,14 +1932,61 @@ local function loadConfig()
 end
 
 ---------------------------------------------------------------- UNLOAD
+local SkyFix = {
+    brightness = Lighting.Brightness,
+    clock = Lighting.ClockTime,
+    fogEnd = Lighting.FogEnd,
+    fogStart = Lighting.FogStart,
+    ambient = Lighting.Ambient,
+    outdoor = Lighting.OutdoorAmbient,
+    shadows = Lighting.GlobalShadows,
+    exposure = Lighting.ExposureCompensation,
+    fov = (WS.CurrentCamera and WS.CurrentCamera.FieldOfView) or 70,
+}
+
+local function restoreVisual()
+    pcf(function()
+        Lighting.Brightness = SkyFix.brightness
+        Lighting.ClockTime = SkyFix.clock
+        Lighting.FogEnd = SkyFix.fogEnd
+        Lighting.FogStart = SkyFix.fogStart
+        Lighting.Ambient = SkyFix.ambient
+        Lighting.OutdoorAmbient = SkyFix.outdoor
+        Lighting.GlobalShadows = SkyFix.shadows
+        Lighting.ExposureCompensation = SkyFix.exposure
+        for _, n in ipairs({ "aThuanColor", "aThuanBloom", "aThuanAtmo", "aThuanSky" }) do
+            local o = Lighting:FindFirstChild(n)
+            if o then o:Destroy() end
+        end
+        local cam = WS.CurrentCamera
+        if cam then cam.FieldOfView = SkyFix.fov end
+        local hum = getHum()
+        if hum then
+            hum.WalkSpeed = 16
+            hum.JumpPower = 50
+        end
+        if setfpscap then pcall(setfpscap, 60) end
+    end)
+end
+
 local function unload()
     Unloaded = true
     for _, c in ipairs(Conn) do pcf(function() c:Disconnect() end) end
-    stopFly()
-    for key in pairs(EspSets) do espClear(key) end
-    pcf(function() Gui:Destroy() end)
-    notify("Da go hub", "good", 1)
+    pcf(stopFly)
+    pcf(function()
+        for key in pairs(EspSets) do espClear(key) end
+    end)
+    restoreVisual()
+    notify("Da go " .. AppName, "good", 1)
+    local g = Gui
+    ToastHolder = nil
+    task.delay(0.3, function()
+        pcf(function()
+            if g then g:Destroy() end
+        end)
+    end)
 end
+
 ---------------------------------------------------------------- FEATURE HELPERS
 local function sec(tab, name) addElement({ T = "section", Tab = tab, F = name }) end
 local function tog(tab, name, key, def) addElement({ T = "toggle", Tab = tab, F = name, K = key, D = def }) end
@@ -2768,7 +3227,7 @@ tog("MOVE", "Fast Teleport (tween)", "mv_tween")
 sld("MOVE", "Tween Speed", "tween_speed", 100, 1000, 350)
 tog("MOVE", "Air Jump", "mv_airjump")
 tog("MOVE", "Auto Dodge", "mv_dodge")
-tog("MOVE", "Anti-AFK", "mv_afk")
+tog("MOVE", "Anti-AFK", "mv_afk", true)
 
 run("mv_fly", function(dt)
     if Flags.mv_fly and not flyState.on then startFly() end
@@ -2931,27 +3390,23 @@ btn("HUB", "Thu Nho Menu", function()
 end)
 btn("HUB", "Luu Config", function() saveConfig() end)
 btn("HUB", "Nap Config", function() loadConfig() end)
+local accentPalette = {
+    { Color3.fromRGB(168, 85, 247), Color3.fromRGB(236, 72, 153), Color3.fromRGB(99, 102, 241) },
+    { Color3.fromRGB(139, 92, 246), Color3.fromRGB(56, 189, 248), Color3.fromRGB(45, 212, 191) },
+    { Color3.fromRGB(217, 70, 239), Color3.fromRGB(255, 122, 217), Color3.fromRGB(255, 90, 160) },
+    { Color3.fromRGB(124, 58, 237), Color3.fromRGB(129, 140, 248), Color3.fromRGB(56, 189, 248) },
+    { Color3.fromRGB(196, 84, 255), Color3.fromRGB(255, 150, 90), Color3.fromRGB(255, 210, 120) },
+}
+local accentIndex = 1
 btn("HUB", "Doi Mau Accent", function()
-    local palette = {
-        Color3.fromRGB(255, 45, 62), Color3.fromRGB(255, 120, 60), Color3.fromRGB(120, 90, 255),
-        Color3.fromRGB(60, 200, 255), Color3.fromRGB(70, 220, 130), Color3.fromRGB(255, 80, 200),
-    }
-    local old = Theme.Accent
-    local idx = 1
-    for i, c in ipairs(palette) do
-        if c == old then idx = i % #palette + 1 break end
-    end
-    local new = palette[idx]
-    Theme.Accent = new
-    for _, d in ipairs(Main:GetDescendants()) do
-        if d:IsA("UIStroke") and d.Color == old then d.Color = new end
-        if d:IsA("Frame") and d.BackgroundColor3 == old then d.BackgroundColor3 = new end
-        if d:IsA("TextLabel") and d.TextColor3 == old then d.TextColor3 = new end
-        if d:IsA("TextButton") and d.BackgroundColor3 == old then d.BackgroundColor3 = new end
-        if d:IsA("TextBox") and d.BackgroundColor3 == old then d.BackgroundColor3 = new end
-    end
-    notify("Doi mau accent", "good", 2)
+    accentIndex = accentIndex % #accentPalette + 1
+    local p = accentPalette[accentIndex]
+    Theme.Accent, Theme.Accent2, Theme.Accent3 = p[1], p[2], p[3]
+    pcf(repaintTheme)
+    pcf(paintTabButtons)
+    notify("Da doi mau giao dien", "good", 2)
 end)
+
 sec("HUB", "Thong bao")
 inp("HUB", "Discord Webhook URL", "webhook_url", "", "https://discord.com/api/webhooks/...")
 btn("HUB", "Test Gui Webhook", function()
@@ -2965,9 +3420,10 @@ btn("HUB", "Test Gui Webhook", function()
             Method = "POST",
             Headers = { ["Content-Type"] = "application/json" },
             Body = HttpService:JSONEncode({
-                content = "RedHubX | " .. LP.Name .. " | Level " .. tostring(Flags.last_level or "?"),
+                content = "aThuan Hub | " .. LP.Name .. " | Level " .. tostring(Flags.last_level or "?"),
             }),
         })
+        return true
     end)
     notify(ok and "Da gui webhook" or "Gui that bai", ok and "good" or "bad")
 end)
@@ -2977,8 +3433,8 @@ btn("HUB", "Auto Update Script", function()
     local url = Flags.update_url
     if not url or url == "" then notify("Chua nhap link", "bad") return end
     if not loadstring then notify("Executor khong ho tro loadstring", "bad") return end
-    local ok, code = pcf(function() return game:HttpGet(url) end)
-    if ok and code then
+    local code = pcf(function() return game:HttpGet(url) end)
+    if type(code) == "string" and #code > 0 then
         notify("Dang update...", "info")
         pcf(function() loadstring(code)() end)
     else
@@ -2996,8 +3452,420 @@ btn("HUB", "Panic - Tat Toan Bo", function()
 end)
 btn("HUB", "Unload Hub", function() unload() end)
 btn("HUB", "Thong tin hub", function()
-    notify("RedHubX | Blox Fruits | " .. tostring(#Items) .. " tinh nang | Hide: RightShift", "info", 5)
+    notify("aThuan Hub | Blox Fruits | " .. tostring(#Items) .. " tinh nang | Hide: RightShift", "info", 5)
 end)
+
+---------------------------------------------------------------- ====== EXTRA TABS (VISUAL / UTIL / INFO) ======
+-- gom vao 1 function de khong vuot gioi han 200 local cua Lua
+local function setupExtraTabs()
+---------------------------------------------------------------- ====== VISUAL / KHONG GIAN ======
+local function ensureLighting(cls, name)
+    local o = Lighting:FindFirstChild(name)
+    if not o then
+        o = Instance.new(cls)
+        o.Name = name
+        pcf(function() o.Parent = Lighting end)
+    end
+    return o
+end
+
+local function dropLighting(name)
+    pcf(function()
+        local o = Lighting:FindFirstChild(name)
+        if o then o:Destroy() end
+    end)
+end
+
+local function applySpace(on)
+    pcf(function()
+        if on then
+            Lighting.ClockTime = 0
+            Lighting.Ambient = Color3.fromRGB(62, 34, 104)
+            Lighting.OutdoorAmbient = Color3.fromRGB(38, 20, 70)
+            Lighting.EnvironmentDiffuseScale = 0.4
+            Lighting.EnvironmentSpecularScale = 0.4
+            local cc = ensureLighting("ColorCorrectionEffect", "aThuanColor")
+            cc.TintColor = Color3.fromRGB(205, 178, 255)
+            cc.Saturation = 0.18
+            cc.Contrast = 0.12
+            local bl = ensureLighting("BloomEffect", "aThuanBloom")
+            bl.Intensity = 0.9
+            bl.Size = 42
+            bl.Threshold = 0.85
+            local at = ensureLighting("Atmosphere", "aThuanAtmo")
+            at.Density = 0.28
+            at.Haze = 0.55
+            at.Glare = 0.15
+            at.Color = Color3.fromRGB(126, 90, 190)
+            at.Decay = Color3.fromRGB(66, 40, 110)
+        else
+            Lighting.ClockTime = SkyFix.clock
+            Lighting.Ambient = SkyFix.ambient
+            Lighting.OutdoorAmbient = SkyFix.outdoor
+            dropLighting("aThuanColor")
+            dropLighting("aThuanAtmo")
+            dropLighting("aThuanBloom")
+        end
+    end)
+end
+
+local function applyBright(on)
+    pcf(function()
+        if on then
+            Lighting.Brightness = 3
+            Lighting.ClockTime = 14
+            Lighting.GlobalShadows = false
+            Lighting.OutdoorAmbient = Color3.fromRGB(190, 190, 200)
+        else
+            Lighting.Brightness = SkyFix.brightness
+            Lighting.ClockTime = SkyFix.clock
+            Lighting.GlobalShadows = SkyFix.shadows
+            Lighting.OutdoorAmbient = SkyFix.outdoor
+        end
+    end)
+end
+
+local function applyFog(on)
+    pcf(function()
+        if on then
+            Lighting.FogEnd = 1000000
+            Lighting.FogStart = 0
+        else
+            Lighting.FogEnd = SkyFix.fogEnd
+            Lighting.FogStart = SkyFix.fogStart
+        end
+    end)
+end
+
+local function applyBloom(on)
+    if on then
+        pcf(function()
+            local bl = ensureLighting("BloomEffect", "aThuanBloom")
+            bl.Intensity = 0.7
+            bl.Size = 34
+            bl.Threshold = 0.95
+        end)
+    else
+        dropLighting("aThuanBloom")
+    end
+end
+
+local function applyNoFx(on)
+    pcf(function()
+        for _, v in ipairs(WS:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Fire") or v:IsA("Smoke")
+                or v:IsA("Sparkles") or v:IsA("Beam") or v:IsA("Trail") then
+                v.Enabled = (not on)
+            end
+        end
+    end)
+end
+
+local function applyLowGfx(on)
+    pcf(function()
+        if settings and settings().Rendering then
+            if on then
+                settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+            else
+                settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+            end
+        end
+    end)
+end
+
+local function togOn(tab, name, key, def, fn)
+    addElement({ T = "toggle", Tab = tab, F = name, K = key, D = def, OnChange = fn })
+end
+
+sec("VISUAL", "Khong gian vu tru")
+togOn("VISUAL", "Bau troi tim (vu tru)", "vis_space", false, applySpace)
+togOn("VISUAL", "Fullbright (sang toan map)", "vis_bright", false, applyBright)
+togOn("VISUAL", "Xoa suong mu", "vis_nofog", false, applyFog)
+sld("VISUAL", "Do sang map", "vis_light", 0, 5, 2)
+sld("VISUAL", "FOV (goc nhin)", "vis_fov", 50, 120, 70)
+sld("VISUAL", "Camera xa", "vis_zoom", 12, 80, 12)
+sec("VISUAL", "Hieu ung")
+togOn("VISUAL", "Tat hieu ung lua / no", "vis_nofx", false, applyNoFx)
+tog("VISUAL", "Chong rung man hinh", "vis_noshake")
+togOn("VISUAL", "Bloom tim", "vis_bloom", false, applyBloom)
+sec("VISUAL", "Hieu nang")
+tog("VISUAL", "Mo khoa FPS", "vis_fps")
+togOn("VISUAL", "Do hoa thap (muot hon)", "vis_low", false, applyLowGfx)
+btn("VISUAL", "Khoi phuc do hoa goc", function()
+    for k in pairs({ vis_space = true, vis_bright = true, vis_nofog = true, vis_nofx = true, vis_bloom = true, vis_low = true }) do
+        setFlag(k, false)
+        if Toggles[k] then paintToggle(k) end
+    end
+    applySpace(false)
+    applyBright(false)
+    applyFog(false)
+    applyBloom(false)
+    applyNoFx(false)
+    applyLowGfx(false)
+    notify("Da khoi phuc do hoa goc", "good", 3)
+end)
+
+run("vis_light", function(dt)
+    if not Touched.vis_light then return end
+    if not every("vis_light", 1) then return end
+    pcf(function() Lighting.Brightness = Flags.vis_light end)
+end)
+
+run("vis_fov", function(dt)
+    if not Touched.vis_fov then return end
+    if not every("vis_fov", 0.5) then return end
+    pcf(function()
+        local cam = WS.CurrentCamera
+        if cam then cam.FieldOfView = Flags.vis_fov end
+    end)
+end)
+
+run("vis_zoom", function(dt)
+    if not Touched.vis_zoom then return end
+    if not every("vis_zoom", 1) then return end
+    pcf(function()
+        local z = Flags.vis_zoom or 12
+        LP.CameraMaxZoomDistance = z
+        if LP.CameraMinZoomDistance > z then LP.CameraMinZoomDistance = 0.5 end
+    end)
+end)
+
+run("vis_noshake", function(dt)
+    local hum = getHum()
+    if hum and hum.CameraOffset.Magnitude > 0 then hum.CameraOffset = Vector3.new(0, 0, 0) end
+end)
+
+run("vis_nofx", function(dt)
+    if not every("vis_nofx_scan", 6) then return end
+    applyNoFx(true)
+end)
+
+run("vis_fps", function(dt)
+    if not every("vis_fps", 3) then return end
+    pcf(function() if setfpscap then setfpscap(240) end end)
+    pcf(function() if setfflag then setfflag("TaskSchedulerTargetFps", "240") end end)
+end)
+
+---------------------------------------------------------------- ====== UTIL / TIEN ICH ======
+local function getPing()
+    local ok, v = pcall(function()
+        local stats = game:GetService("Stats")
+        return stats.Network.ServerStatsItem["Data Ping"]:GetValueString()
+    end)
+    if ok and v then return tostring(v) end
+    return "?"
+end
+
+local function copyText(t)
+    if not setclipboard then
+        notify("Executor khong ho tro clipboard", "bad")
+        return false
+    end
+    local ok = pcf(function()
+        setclipboard(tostring(t))
+        return true
+    end)
+    return ok and true or false
+end
+
+local cfgPath = function(slot) return "aThuanHub_slot" .. tostring(slot) .. ".json" end
+
+local function saveSlot(slot)
+    if not writefile then notify("Executor khong ho tro writefile", "bad") return end
+    local data = {}
+    for k, v in pairs(Flags) do
+        if type(v) ~= "table" then data[k] = v end
+    end
+    local ok = pcf(function()
+        writefile(cfgPath(slot), HttpService:JSONEncode(data))
+        return true
+    end)
+    notify(ok and ("Da luu config slot " .. slot) or "Luu that bai", ok and "good" or "bad", 3)
+end
+
+local function loadSlot(slot)
+    if not (readfile and isfile) then notify("Executor khong ho tro readfile", "bad") return end
+    local raw = pcf(function()
+        local p = cfgPath(slot)
+        if isfile(p) then return readfile(p) end
+        return nil
+    end)
+    if not raw then notify("Slot " .. slot .. " trong", "bad") return end
+    local data = pcf(function() return HttpService:JSONDecode(raw) end)
+    if type(data) ~= "table" then notify("Config slot " .. slot .. " loi", "bad") return end
+    for k, v in pairs(data) do
+        Flags[k] = v
+        if Sliders[k] then Sliders[k].set(v) end
+        if Toggles[k] then paintToggle(k) end
+    end
+    notify("Da nap config slot " .. slot, "good", 3)
+end
+
+sec("UTIL", "Nhan vat")
+tog("UTIL", "Auto click (danh tay)", "u_click")
+tog("UTIL", "Canh bao mau thap", "u_hp")
+sld("UTIL", "Nguong canh bao HP (%)", "u_hp_pct", 10, 90, 30)
+tog("UTIL", "Auto chay ve safe zone khi sap chet", "u_escape")
+tog("UTIL", "Chong AFK (khong bi kick)", "u_afk")
+sec("UTIL", "Thong bao")
+tog("UTIL", "Bao khi co nguoi vao", "u_join")
+tog("UTIL", "Bao khi co nguoi roi", "u_leave")
+tog("UTIL", "Bao khi bi ha guc", "u_dead")
+sec("UTIL", "Server")
+btn("UTIL", "Copy Job ID", function()
+    if copyText(game.JobId) then notify("Da copy Job ID", "good") end
+end)
+btn("UTIL", "Copy link vao server nay", function()
+    local link = "https://www.roblox.com/games/start?placeId=" .. tostring(game.PlaceId)
+        .. "&gameInstanceId=" .. tostring(game.JobId)
+    if copyText(link) then notify("Da copy link server", "good") end
+end)
+btn("UTIL", "Thong tin server", function()
+    local n = #Players:GetPlayers()
+    notify("Place " .. tostring(game.PlaceId) .. " · " .. tostring(n) .. " nguoi · Ping " .. getPing(), "info", 5)
+end)
+btn("UTIL", "Reset nhan vat", function()
+    pcf(function()
+        if LP.Character then LP.Character:BreakJoints() end
+    end)
+    notify("Da reset nhan vat", "good")
+end)
+sec("UTIL", "Config nhieu slot")
+btn("UTIL", "Luu config -> Slot 1", function() saveSlot(1) end)
+btn("UTIL", "Nap config <- Slot 1", function() loadSlot(1) end)
+btn("UTIL", "Luu config -> Slot 2", function() saveSlot(2) end)
+btn("UTIL", "Nap config <- Slot 2", function() loadSlot(2) end)
+btn("UTIL", "Xoa config Slot 1", function()
+    pcf(function() if delfile then delfile(cfgPath(1)) end end)
+    notify("Da xoa slot 1", "bad")
+end)
+
+run("u_click", function(dt)
+    if not every("u_click", 0.15) then return end
+    pcf(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton1(Vector2.new(0, 0))
+    end)
+end)
+
+run("u_afk", function(dt) antiAfk(dt) end)
+
+local hpWarnAt = 0
+run("u_hp", function(dt)
+    local hum = getHum()
+    if not hum or hum.MaxHealth <= 0 then return end
+    local pct = hum.Health / hum.MaxHealth * 100
+    local thr = Flags.u_hp_pct or 30
+    if pct > 0 and pct <= thr and (os.clock() - hpWarnAt) > 8 then
+        hpWarnAt = os.clock()
+        notify("Mau thap: " .. tostring(math.floor(pct)) .. "%", "bad", 3)
+    end
+end)
+
+run("u_escape", function(dt)
+    if not every("u_escape", 1.5) then return end
+    local hum = getHum()
+    if not hum or hum.MaxHealth <= 0 then return end
+    local pct = hum.Health / hum.MaxHealth * 100
+    local thr = Flags.u_hp_pct or 30
+    if pct <= thr and pct > 0 then
+        local sp = WS:FindFirstChild("SpawnLocation")
+        if sp and sp:IsA("BasePart") then
+            tpTo(sp.Position)
+            notify("Sap chet - da keo ve safe zone", "bad", 2)
+        end
+    end
+end)
+
+local seenJoin, joinSeeded = {}, false
+run("u_join", function(dt)
+    if not every("u_join", 2) then return end
+    local now = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        now[p] = true
+        if not seenJoin[p] then
+            seenJoin[p] = true
+            if joinSeeded and p ~= LP then notify("Vao server: " .. p.Name, "info", 3) end
+        end
+    end
+    for p in pairs(seenJoin) do
+        if not now[p] then seenJoin[p] = nil end
+    end
+    joinSeeded = true
+end)
+
+local seenLeave, leaveSeeded = {}, false
+run("u_leave", function(dt)
+    if not every("u_leave", 2) then return end
+    local now = {}
+    for _, p in ipairs(Players:GetPlayers()) do now[p] = true end
+    if not leaveSeeded then
+        for p in pairs(now) do seenLeave[p] = true end
+        leaveSeeded = true
+        return
+    end
+    for p in pairs(seenLeave) do
+        if not now[p] then
+            seenLeave[p] = nil
+            if p ~= LP then notify("Roi server: " .. p.Name, "bad", 3) end
+        end
+    end
+    for p in pairs(now) do seenLeave[p] = true end
+end)
+
+local wasDead = false
+run("u_dead", function(dt)
+    local hum = getHum()
+    if not hum then return end
+    local dead = hum.Health <= 0
+    if dead and not wasDead then notify("Ban da bi ha guc!", "bad", 3) end
+    wasDead = dead
+end)
+
+---------------------------------------------------------------- ====== INFO / THONG TIN ======
+local sessionStart = os.time()
+
+sec("INFO", "Nhan vat")
+btn("INFO", "Thong tin nhan vat", function()
+    local st = LP:FindFirstChild("leaderstats")
+    local function get(n)
+        local v = st and st:FindFirstChild(n)
+        return v and tostring(v.Value) or "?"
+    end
+    notify("Lv " .. get("Level") .. " · Beli " .. get("Beli") .. " · Frag " .. get("Fragments"), "info", 5)
+end)
+btn("INFO", "Tui do", function() pcf(showInventory) end)
+btn("INFO", "Fruit dang cam", function()
+    local ok, nm = pcf(function() return equippedName() end)
+    notify(ok and nm and ("Dang cam: " .. tostring(nm)) or "Khong cam fruit", "info", 4)
+end)
+btn("INFO", "Vi tri hien tai", function()
+    local hrp = getHRP()
+    if not hrp then notify("Chua co nhan vat", "bad") return end
+    local p = hrp.Position
+    notify(string.format("%.0f, %.0f, %.0f", p.X, p.Y, p.Z), "info", 5)
+end)
+sec("INFO", "Server")
+btn("INFO", "Thong tin server", function()
+    notify("Job " .. tostring(game.JobId) .. " · " .. tostring(#Players:GetPlayers()) .. " nguoi", "info", 5)
+end)
+btn("INFO", "Ping hien tai", function()
+    notify("Ping: " .. getPing(), "info", 4)
+end)
+btn("INFO", "Danh sach nguoi choi", function()
+    local names = {}
+    for _, p in ipairs(Players:GetPlayers()) do names[#names + 1] = p.Name end
+    notify("Server: " .. table.concat(names, ", "), "info", 6)
+end)
+btn("INFO", "Thoi gian trong phien", function()
+    local m = math.floor((os.time() - sessionStart) / 60)
+    notify("Da choi " .. tostring(m) .. " phut", "info", 4)
+end)
+
+
+end
+
+setupExtraTabs()
 
 ---------------------------------------------------------------- ====== BUILD & RUN ======
 if not Gui then buildWindow() end
@@ -3054,6 +3922,6 @@ task.spawn(function()
     end
 end)
 
-notify("RedHubX da load | " .. tostring(#Items) .. " tinh nang", "good", 4)
+notify("aThuan Hub da load · " .. tostring(#Items) .. " tinh nang", "good", 4)
 task.wait(0.7)
 notify("RightShift de an/hien menu", "info", 4)
