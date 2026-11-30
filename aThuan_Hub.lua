@@ -20,7 +20,7 @@ local LP                = Players.LocalPlayer
 
 ---------------------------------------------------------------- theme (tim vu tru)
 local AppName = "aThuan Hub"
-local AppVer  = "4.2 COSMIC"
+local AppVer  = "4.3 COSMIC"
 
 local Theme = {
     BG      = Color3.fromRGB(9, 6, 18),
@@ -92,10 +92,8 @@ end
 ---------------------------------------------------------------- helpers
 local function getChar()
     local c = LP.Character
-    if not c or not c.Parent then
-        c = LP.CharacterAdded:Wait()
-    end
-    return c
+    if c and c.Parent then return c end
+    return nil
 end
 
 local function getHRP()
@@ -217,15 +215,70 @@ local function nearestEnemy(nameFilter)
     return nearestModel(enemiesList(), hrp.Position, nameFilter)
 end
 
-local function attackOnce()
-    local c = getChar()
-    local tool = c and c:FindFirstChildOfClass("Tool")
-    if tool then pcf(function() tool:Activate() end) end
+---------------------------------------------------------------- ATTACK ENGINE v4.3
+local atkCache = { tool = nil, t = 0 }
+
+local function weaponRank(name)
+    local n = string.lower(name)
+    if string.find(n, "cursed", 1, true) or string.find(n, "dark blade", 1, true) or string.find(n, "darkblade", 1, true)
+        or string.find(n, "ttk", 1, true) or string.find(n, "triple", 1, true) then return 90 end
+    if string.find(n, "sword", 1, true) or string.find(n, "katana", 1, true) or string.find(n, "blade", 1, true)
+        or string.find(n, "saber", 1, true) then return 70 end
+    if string.find(n, "melee", 1, true) or string.find(n, "combat", 1, true) or string.find(n, "style", 1, true)
+        or string.find(n, "karate", 1, true) or string.find(n, "claw", 1, true) then return 60 end
+    if string.find(n, "gun", 1, true) or string.find(n, "rifle", 1, true) or string.find(n, "pistol", 1, true) then return 30 end
+    if string.find(n, "fruit", 1, true) then return 20 end
+    return 10
+end
+
+local function equipForAttack()
+    local c = LP.Character
+    if not c then return nil end
+    local cur = c:FindFirstChildOfClass("Tool")
+    if cur then return cur end
+    local bp = LP:FindFirstChild("Backpack")
+    if not bp then return nil end
+    local best, bestRank
+    for _, t in ipairs(bp:GetChildren()) do
+        if t:IsA("Tool") then
+            local r = weaponRank(t.Name)
+            if not bestRank or r > bestRank then best, bestRank = t, r end
+        end
+    end
+    if best then
+        local ok = pcall(function() best.Parent = c end)
+        if ok then return best end
+    end
+    return nil
+end
+
+local function clickAttack()
     pcf(function()
         VirtualUser:CaptureController()
         VirtualUser:ClickButton1(Vector2.new(0, 0))
     end)
-    fire("Attack")
+end
+
+local function attackOnce(hits)
+    hits = hits or 1
+    local c = LP.Character
+    if not c then return end
+    local tool = c:FindFirstChildOfClass("Tool")
+    if not tool then
+        local now = clock()
+        if not atkCache.tool or now - atkCache.t >= 2 or atkCache.tool.Parent ~= c then
+            atkCache.tool = equipForAttack()
+            atkCache.t = now
+        end
+        tool = atkCache.tool
+        if tool and tool.Parent ~= c then tool = nil end
+    end
+    for _ = 1, hits do
+        if tool and tool.Parent == c then
+            pcf(function() tool:Activate() end)
+        end
+        clickAttack()
+    end
 end
 
 local function equipTool(name)
@@ -1581,7 +1634,7 @@ local function filterEnemies(keyword)
 end
 
 ---------------------------------------------------------------- FARM ENGINE
-local farmState = { quest = 0 }
+local farmState = { quest = nil }
 
 local questChain = {
     { lv = 1,   quest = "BanditQuest1",   id = 1, mob = "Bandit" },
@@ -1667,7 +1720,7 @@ end
 
 ---------------------------------------------------------------- COMBAT ENGINE
 local function killAura(dt)
-    if not every("aura", 0.12) then return end
+    if not every("aura", math.max(0.05, (Flags.atk_speed or 0.08) * 1.5)) then return end
     local hrp = getHRP()
     if not hrp then return end
     local range = Flags.aura_range or 30
@@ -1712,16 +1765,50 @@ local function equipBestWeapon()
     end
 end
 
-local function autoSkill() 
-    local c = getChar()
-    if not c then return end
-    for _, t in ipairs(c:GetChildren()) do
-        if t:IsA("Tool") and t:FindFirstChild("Remote") then
-            pcf(function()
-                t.Remote:FireServer("Z")
-                t.Remote:FireServer("X")
-            end)
-        end
+---------------------------------------------------------------- SKILL ENGINE v4.3
+local skillCD = {}
+
+local function useSkill(key, aimPos)
+    local c = LP.Character
+    if not c then return false end
+    local tool = c:FindFirstChildOfClass("Tool")
+    if not tool then tool = equipForAttack() end
+    if not tool then return false end
+    local remote = tool:FindFirstChild("Remote")
+    if not remote then return false end
+    local cam = WS.CurrentCamera
+    local base = cam and cam.CFrame or CFrame.new()
+    local cf = aimPos and CFrame.new(base.Position, aimPos) or base
+    local ok = pcall(function() remote:FireServer(key, cf) end)
+    if not ok then
+        ok = pcall(function() remote:FireServer(key) end)
+    end
+    return ok
+end
+
+local function skillReady(key, cd)
+    local now = clock()
+    local last = skillCD[key]
+    if not last or now - last >= (cd or Flags.skill_cd or 0.9) then
+        skillCD[key] = now
+        return true
+    end
+    return false
+end
+
+local function nearestEnemyPos()
+    local m = nearestEnemy(Flags.mob_filter or "")
+    if m and m:FindFirstChild("HumanoidRootPart") then
+        return m.HumanoidRootPart.Position
+    end
+    return nil
+end
+
+local function autoSkill(keys)
+    local aim = (Flags.c_aimassist or Flags.c_silent) and nearestEnemyPos() or nil
+    keys = keys or { "Z", "X", "C", "V", "F" }
+    for _, k in ipairs(keys) do
+        if skillReady(k) then useSkill(k, aim) end
     end
 end
 
@@ -2256,8 +2343,8 @@ run("af_frag", function(dt) farmStep(dt, "", Flags.farm_speed) end)
 run("af_bones", function(dt) farmStep(dt, "Skeleton", Flags.farm_speed) end)
 run("af_mat", function(dt) farmStep(dt, "", Flags.farm_speed) end)
 run("fast_farm", function(dt)
-    if not every("ff", 0.08) then return end
-    attackOnce()
+    if not every("ff", Flags.atk_speed or 0.08) then return end
+    attackOnce(1)
 end)
 run("mob_aura", function(dt) killAura(dt) end)
 run("af_chest", function(dt)
@@ -2780,11 +2867,14 @@ btn("TELEPORT", "Quay Lai Vi Tri Da Luu", function() loadPos() end)
 
 ---------------------------------------------------------------- ====== COMBAT ======
 sec("COMBAT", "Danh co ban")
-tog("COMBAT", "Fast Attack", "c_fast")
+tog("COMBAT", "Fast Attack (danh nhanh)", "c_fast")
+sld("COMBAT", "Attack Speed (giay/lan)", "atk_speed", 0.03, 0.5, 0.06)
 tog("COMBAT", "Multi Hit", "c_multi")
+sld("COMBAT", "So don moi lan", "atk_hits", 2, 10, 3)
 tog("COMBAT", "Kill Aura", "c_aura")
 sld("COMBAT", "Aura Range", "aura_range", 10, 150, 30)
 tog("COMBAT", "Auto Skill (Z X C V)", "c_skill")
+sld("COMBAT", "Skill Delay", "skill_cd", 0.2, 3, 0.9)
 tog("COMBAT", "Auto Haki (Buso)", "c_haki")
 tog("COMBAT", "Auto Observation (Ken)", "c_ken")
 tog("COMBAT", "Auto Equip Weapon", "c_weapon")
@@ -2801,26 +2891,29 @@ tog("COMBAT", "Infinite Energy", "c_energy")
 tog("COMBAT", "Cooldown Tracker", "c_cooldown")
 
 run("c_fast", function(dt)
-    if not every("cfast", 0.1) then return end
-    attackOnce()
+    if not every("cfast", Flags.atk_speed or 0.06) then return end
+    attackOnce(1)
 end)
 run("c_multi", function(dt)
     if not every("cmulti", 0.15) then return end
-    for _ = 1, 3 do attackOnce() end
+    attackOnce(math.floor(Flags.atk_hits or 3))
 end)
 run("c_aura", function(dt) killAura(dt) end)
 run("c_skill", function(dt)
-    if not every("cskill", 1) then return end
+    if not every("cskill", 0.2) then return end
     autoSkill()
 end)
 run("c_haki", function(dt) autoHaki(dt) end)
 run("c_ken", function(dt) autoKen(dt) end)
 run("c_weapon", function(dt)
     if not every("cweapon", 3) then return end
-    equipTool("sword")
+    if not equipTool("sword") then equipForAttack() end
 end)
 run("c_fruit", function(dt)
     if not every("cfruit", 3) then return end
+    local c = LP.Character
+    local cur = c and c:FindFirstChildOfClass("Tool")
+    if cur and isFruit(cur) then return end
     equipTool("fruit")
 end)
 run("c_style", function(dt)
@@ -2834,16 +2927,35 @@ run("c_aimassist", function(dt)
         pcf(function() WS.CurrentCamera.CFrame = CFrame.new(WS.CurrentCamera.CFrame.Position, m.HumanoidRootPart.Position) end)
     end
 end)
-run("c_silent", function(dt) end)
+-- Silent aim: ban skill vao vi tri dich, khong can xoay camera
+run("c_silent", function(dt)
+    if not every("silent", 0.4) then return end
+    local pos = nearestEnemyPos()
+    if pos then
+        for _, k in ipairs({ "Z", "X" }) do
+            if skillReady(k) then useSkill(k, pos) end
+        end
+    end
+end)
 run("c_aimbot", function(dt)
     if not every("aimbot", 0.2) then return end
     local m = nearestEnemy("")
-    if m then attackOnce() end
+    if m then
+        if m.HumanoidRootPart and not Flags.c_fast then
+            pcf(function() WS.CurrentCamera.CFrame = CFrame.new(WS.CurrentCamera.CFrame.Position, m.HumanoidRootPart.Position) end)
+        end
+        attackOnce(1)
+    end
 end)
 run("c_combo", function(dt)
     if not every("combo", 0.35) then return end
-    attackOnce()
-    autoSkill()
+    local m = nearestEnemy("")
+    if not m then return end
+    if m.HumanoidRootPart then
+        pcf(function() WS.CurrentCamera.CFrame = CFrame.new(WS.CurrentCamera.CFrame.Position, m.HumanoidRootPart.Position) end)
+    end
+    attackOnce(2)
+    autoSkill({ "Z", "X", "C" })
 end)
 run("c_attackplayer", function(dt)
     if not every("attackp", 0.3) then return end
@@ -3261,7 +3373,7 @@ tog("RACE", "Auto Activate V4", "ra_act4")
 tog("RACE", "Race Progress Tracker", "ra_track")
 
 btn("RACE", "Check Full Moon", function()
-    local t = Lighting.ClockTime
+    local t = Lighting.ClockTime or 12
     local moon = (t >= 18 or t <= 6)
     notify(moon and ("Troi toi (" .. math.floor(t) .. "h) - co the co trang") or ("Troi sang (" .. math.floor(t) .. "h)"), moon and "good" or "bad", 5)
 end)
@@ -3283,7 +3395,7 @@ run("ra_mirage", function(dt)
 end)
 run("ra_moon", function(dt)
     if not every("ra_moon", 15) then return end
-    local t = Lighting.ClockTime
+    local t = Lighting.ClockTime or 12
     if (t >= 18 or t <= 6) then notify("Co the dang co trang - check Race V4", "info", 4) end
 end)
 run("ra_trial", function(dt) end)
@@ -4046,7 +4158,257 @@ end
 Flags.mv_afk = true
 paintToggle("mv_afk")
 
+---------------------------------------------------------------- ====== ENGINE PATCH v4.3 ======
+do
+    local patched = 0
+    local P = function(key, fn)
+        Handlers[key] = fn
+        patched = patched + 1
+    end
+
+    ------------------------------------------------------------------ 1) Auto skill tung phim
+    local function bindSkill(key, sk)
+        P(key, function(dt)
+            if not every("sk_" .. key, (Flags.m_delay or 1) * 0.6) then return end
+            local aim = (Flags.c_aimassist or Flags.c_silent) and nearestEnemyPos() or nil
+            useSkill(sk, aim)
+        end)
+    end
+    bindSkill("m_z", "Z")
+    bindSkill("m_x", "X")
+    bindSkill("m_c", "C")
+    bindSkill("m_v", "V")
+    bindSkill("m_f", "F")
+
+    ------------------------------------------------------------------ 2) Auto dodge (MOVE)
+    P("mv_dodge", function(dt)
+        if not every("mvdodge", 0.45) then return end
+        local hrp = getHRP()
+        local hum = getHum()
+        if not hrp or not hum or hum.Health <= 0 then return end
+        local m = nearestEnemy("")
+        if not (m and m:FindFirstChild("HumanoidRootPart")) then return end
+        local ep = m.HumanoidRootPart.Position
+        local d = (ep - hrp.Position).Magnitude
+        if d < 30 then
+            local dir = (hrp.Position - ep)
+            if dir.Magnitude < 0.1 then dir = Vector3.new(1, 0, 0) end
+            dir = dir.Unit
+            local side = Vector3.new(-dir.Z, 0, dir.X)
+            local dest = hrp.Position + side * 20 + dir * 8
+            pcf(function() hrp.CFrame = CFrame.new(dest + Vector3.new(0, 3, 0)) end)
+        end
+    end)
+
+    ------------------------------------------------------------------ 3) PVP loc muc tieu
+    pvpTarget = function()
+        local hrp = getHRP()
+        if not hrp then return nil end
+        local myTeam = LP.Team
+        local function usable(p)
+            if p == LP then return false end
+            local ch = p.Character
+            if not ch then return false end
+            local h = ch:FindFirstChildOfClass("Humanoid")
+            if not h or h.Health <= 0 then return false end
+            if not ch:FindFirstChild("HumanoidRootPart") then return false end
+            if Flags.p_team and myTeam ~= nil and p.Team == myTeam then return false end
+            if Flags.p_ally and myTeam ~= nil and p.Team == myTeam then return false end
+            return true
+        end
+        local want = Flags.p_target_name
+        if want and want ~= "" then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if usable(p) and string.find(string.lower(p.Name), string.lower(want), 1, true) then
+                    return p.Character
+                end
+            end
+        end
+        local myHum = getHum()
+        if Flags.p_safe then
+            local gotHit = myHum and myHum.Health < myHum.MaxHealth * 0.97
+            if not gotHit then return nil end
+        end
+        local best, bd
+        for _, p in ipairs(Players:GetPlayers()) do
+            if usable(p) then
+                local pp = p.Character.HumanoidRootPart.Position
+                local d = (pp - hrp.Position).Magnitude
+                if not bd or d < bd then best, bd = p.Character, d end
+            end
+        end
+        return best
+    end
+
+    ------------------------------------------------------------------ 4) Auto target
+    P("p_target", function(dt)
+        if not every("ptarget", 3) then return end
+        local hrp = getHRP()
+        if not hrp then return end
+        local best, bd
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local d = (p.Character.HumanoidRootPart.Position - hrp.Position).Magnitude
+                if not bd or d < bd then best, bd = p, d end
+            end
+        end
+        if best then
+            if Flags.p_target_name ~= best.Name then
+                Flags.p_target_name = best.Name
+                notify("Target: " .. best.Name, "info", 3)
+            end
+        end
+    end)
+
+    ------------------------------------------------------------------ 5) Boat
+    local function findBoat()
+        for _, m in ipairs(WS:GetChildren()) do
+            if m:IsA("Model") and string.find(string.lower(m.Name), "boat", 1, true) then
+                local root = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+                if root then return m, root end
+            end
+        end
+        return nil
+    end
+    P("s_boat", function(dt)
+        if not every("sboat", 3) then return end
+        local boat, root = findBoat()
+        if not boat then return end
+        local hrp = getHRP()
+        if hrp and (root.Position - hrp.Position).Magnitude > 40 then
+            tpTo(root.Position)
+        end
+    end)
+    P("s_sail", function(dt)
+        if not every("ssail", 0.3) then return end
+        local boat, root = findBoat()
+        if not boat then return end
+        local hrp = getHRP()
+        if not hrp then return end
+        local speed = Flags.boat_speed or 260
+        pcf(function()
+            local bv = root:FindFirstChild("aThuanSail")
+            if not bv then
+                bv = Instance.new("BodyVelocity")
+                bv.Name = "aThuanSail"
+                bv.MaxForce = Vector3.new(1e6, 0, 1e6)
+                bv.Velocity = Vector3.new(0, 0, 0)
+                bv.Parent = root
+            end
+            local dir = (hrp.Position - root.Position)
+            dir = Vector3.new(dir.X, 0, dir.Z)
+            if dir.Magnitude < 1 then dir = Vector3.new(0, 0, -1) end
+            bv.Velocity = dir.Unit * speed
+        end)
+    end)
+
+    ------------------------------------------------------------------ 6) Race V2 / V3 / V4 / trial
+    local function trialFarm(key, keyword, label)
+        P(key, function(dt)
+            if not every("trial_" .. key, 2) then return end
+            local target = findIsland(keyword)
+            if target then
+                local part = espPart(target) or (target:FindFirstChild("HumanoidRootPart"))
+                local hrp = getHRP()
+                if part and hrp and (part.Position - hrp.Position).Magnitude > 25 then
+                    tpTo(part.Position)
+                end
+            end
+            farmStep(dt, "", Flags.farm_speed)
+        end)
+    end
+    trialFarm("ra_v2", "Fountain", "Race V2")
+    trialFarm("ra_v3", "Temple", "Race V3")
+    trialFarm("ra_v4", "Mirage", "Race V4")
+
+    P("ra_trial", function(dt)
+        if not every("ratrial", 2) then return end
+        farmStep(dt, "", Flags.farm_speed)
+    end)
+    P("ra_finishtrial", function(dt)
+        if not every("rafinish", 3) then return end
+        invoke("Race", "Complete")
+        invoke("CompleteTrial")
+    end)
+    P("ra_buygear", function(dt)
+        if not every("rabuy", 6) then return end
+        invoke("BuyGear")
+        invoke("Race", "Buy")
+    end)
+    P("ra_act3", function(dt)
+        if not every("raact3", 6) then return end
+        farmStep(dt, "", Flags.farm_speed)
+    end)
+    P("ra_act4", function(dt)
+        if not every("raact4", 6) then return end
+        farmStep(dt, "", Flags.farm_speed)
+    end)
+
+    ------------------------------------------------------------------ 7) Tween di chuyen
+    P("mv_tween", function(dt)
+        if not every("mvtween", 0.8) then return end
+        local m = nearestEnemy(Flags.mob_filter or "")
+        local hrp = getHRP()
+        if m and hrp and m:FindFirstChild("HumanoidRootPart") then
+            local d = (m.HumanoidRootPart.Position - hrp.Position).Magnitude
+            if d > 15 and d < 800 then tweenTo(m.HumanoidRootPart.Position) end
+        end
+    end)
+
+    ------------------------------------------------------------------ 8) Tracker co noi dung that
+    local function trackText(key, label)
+        P(key, function(dt)
+            if not every("trk_" .. key, 3) then return end
+            local lines = {}
+            local hrp = getHRP()
+            if key == "r_track" then
+                local n = 0
+                for _, m in ipairs(WS:GetChildren()) do
+                    if string.find(string.lower(m.Name), "raid", 1, true) then n = n + 1 end
+                end
+                lines[#lines + 1] = "Raid vat the: " .. n
+            elseif key == "ra_track" then
+                local lvl = Flags.last_level or 0
+                lines[#lines + 1] = "Level: " .. lvl
+            elseif key == "c_cooldown" then
+                for _, k in ipairs({ "Z", "X", "C", "V", "F" }) do
+                    local last = skillCD[k]
+                    local left = last and math.max(0, (Flags.skill_cd or 0.9) - (clock() - last)) or 0
+                    lines[#lines + 1] = k .. ":" .. string.format("%.1f", left)
+                end
+            end
+            if #lines > 0 then notify(table.concat(lines, "  "), "info", 3) end
+        end)
+    end
+    trackText("r_track", "Raid")
+    trackText("ra_track", "Race")
+
+    ------------------------------------------------------------------ 9) Boss respawn tracker
+    local lastBoss = {}
+    P("b_respawn", function(dt)
+        if not every("brespawn", 4) then return end
+        local now = {}
+        for _, m in ipairs(enemiesList()) do
+            for _, b in ipairs(bossNames) do
+                if isAlive(m) and string.find(string.lower(m.Name), string.lower(b), 1, true) then
+                    now[b] = true
+                    if not lastBoss[b] then
+                        notify("Boss len: " .. m.Name, "good", 4)
+                    end
+                end
+            end
+        end
+        for b in pairs(lastBoss) do
+            if not now[b] then notify("Boss da chet/mat: " .. b, "info", 3) end
+        end
+        lastBoss = now
+    end)
+
+    notify("Engine patch v4.3: +" .. tostring(patched or 0) .. " tinh nang", "info", 3)
+end
+
 local errorCount = {}
+
 track(RunService.Heartbeat:Connect(function(dt)
     if Unloaded then return end
     for key, fn in pairs(Handlers) do
