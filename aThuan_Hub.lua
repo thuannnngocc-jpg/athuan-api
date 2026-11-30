@@ -20,19 +20,19 @@ local LP                = Players.LocalPlayer
 
 ---------------------------------------------------------------- theme (tim vu tru)
 local AppName = "aThuan Hub"
-local AppVer  = "4.3 COSMIC"
+local AppVer  = "5.1 NIGHT"
 
 local Theme = {
     BG      = Color3.fromRGB(9, 6, 18),
     BG2     = Color3.fromRGB(28, 18, 52),
-    Panel   = Color3.fromRGB(21, 15, 38),
-    Panel2  = Color3.fromRGB(35, 25, 62),
-    Line    = Color3.fromRGB(84, 62, 148),
+    Panel   = Color3.fromRGB(18, 12, 26),
+    Panel2  = Color3.fromRGB(27, 16, 38),
+    Line    = Color3.fromRGB(88, 48, 118),
     Accent  = Color3.fromRGB(168, 85, 247),
     Accent2 = Color3.fromRGB(236, 72, 153),
     Accent3 = Color3.fromRGB(99, 102, 241),
-    Text    = Color3.fromRGB(240, 236, 255),
-    Dim     = Color3.fromRGB(158, 148, 192),
+    Text    = Color3.fromRGB(245, 237, 255),
+    Dim     = Color3.fromRGB(169, 148, 187),
     Good    = Color3.fromRGB(74, 222, 160),
     Bad     = Color3.fromRGB(248, 113, 113),
     Gold    = Color3.fromRGB(250, 204, 120),
@@ -898,6 +898,298 @@ end
 
 ---------------------------------------------------------------- build main window
 ---------------------------------------------------------------- build main window
+---------------------------------------------------------------- splash intro (Rolls-Royce Night) - chay truoc khi hien menu
+-- SUA O DAY: on = bat/tat, carId = asset id anh xe, time = so giay
+local SplashCfg = { on = true, carId = 0, time = 4.4 }
+
+local function makeSplash()
+    -- xe: co asset id thi dung anh that, khong thi dung xe ve bang frame
+    local SPLASH_CAR_ID = SplashCfg.carId
+    local SPLASH_TIME   = SplashCfg.time
+    local function fxFont(lbl, name, size)
+        if not lbl then return end
+        pcall(function() lbl.Font = Enum.Font[name] end)
+        if size then lbl.TextSize = size end
+    end
+
+    local function fxBox(parent, size, pos, col, trans, r, z)
+        local f = Instance.new("Frame")
+        f.Size = size
+        f.Position = pos
+        f.BackgroundColor3 = col
+        f.BackgroundTransparency = trans or 0
+        f.BorderSizePixel = 0
+        f.ZIndex = z or 1
+        f.Parent = parent
+        if r then
+            local c = Instance.new("UICorner")
+            c.CornerRadius = (r >= 200) and UDim.new(1, 0) or UDim.new(0, r)
+            c.Parent = f
+        end
+        return f
+    end
+
+    -- gradient trong suot (an toan: thieu API thi bo qua)
+    local function fxAlpha(obj, c1, c2, a1, a2, rot)
+        pcall(function()
+            local g = Instance.new("UIGradient")
+            g.Color = ColorSequence.new(c1, c2)
+            g.Rotation = rot or 0
+            g.Parent = obj
+            pcall(function()
+                g.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, a1),
+                    NumberSequenceKeypoint.new(1, a2),
+                })
+            end)
+        end)
+    end
+
+    local function fxFadeAll(root, ti)
+        for _, o in ipairs(root:GetDescendants()) do
+            pcall(function()
+                if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+                    TweenService:Create(o, ti, { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
+                elseif o:IsA("ImageLabel") or o:IsA("ImageButton") then
+                    TweenService:Create(o, ti, { ImageTransparency = 1, BackgroundTransparency = 1 }):Play()
+                elseif o:IsA("Frame") then
+                    TweenService:Create(o, ti, { BackgroundTransparency = 1 }):Play()
+                elseif o:IsA("UIStroke") then
+                    TweenService:Create(o, ti, { Transparency = 1 }):Play()
+                end
+            end)
+        end
+    end
+
+    local function fxCar(parent)
+        local car = Instance.new("Frame")
+        car.Name = "RollsRoyce"
+        car.Size = UDim2.new(0, 640, 0, 300)
+        car.AnchorPoint = Vector2.new(0.5, 0.5)
+        car.BackgroundTransparency = 1
+        car.ZIndex = 7
+        car.Parent = parent
+    
+        if SPLASH_CAR_ID and SPLASH_CAR_ID > 0 then
+            local img = Instance.new("ImageLabel")
+            img.Size = UDim2.new(1, 0, 1, 0)
+            img.BackgroundTransparency = 1
+            img.Image = "rbxassetid://" .. tostring(SPLASH_CAR_ID)
+            img.ScaleType = Enum.ScaleType.Fit
+            img.ZIndex = 7
+            img.Parent = car
+            return car
+        end
+    
+        -- quang tim duoi gam
+        fxBox(car, UDim2.new(0, 540, 0, 40), UDim2.new(0, 50, 0, 244), Color3.fromRGB(168, 85, 247), 0.84, 999, 3)
+        fxBox(car, UDim2.new(0, 400, 0, 18), UDim2.new(0, 120, 0, 252), Color3.fromRGB(232, 121, 249), 0.7, 999, 4)
+    
+        -- than xe
+        local body = fxBox(car, UDim2.new(0, 520, 0, 88), UDim2.new(0, 60, 0, 152), Color3.fromRGB(20, 15, 28), 0, 42, 6)
+        fxAlpha(body, Color3.fromRGB(42, 30, 58), Color3.fromRGB(8, 5, 12), 1, 1, 90)
+
+        -- moc / cabin (cabin lui ve sau = dau xe dai)
+        local roof = fxBox(car, UDim2.new(0, 330, 0, 82), UDim2.new(0, 182, 0, 90), Color3.fromRGB(24, 18, 34), 0, 40, 6)
+        fxAlpha(roof, Color3.fromRGB(48, 34, 64), Color3.fromRGB(11, 8, 16), 1, 1, 90)
+
+        -- kinh xe + vien chrome
+        local win = fxBox(car, UDim2.new(0, 292, 0, 54), UDim2.new(0, 200, 0, 102), Color3.fromRGB(46, 30, 68), 0.18, 13, 7)
+        fxAlpha(win, Color3.fromRGB(104, 68, 148), Color3.fromRGB(16, 11, 24), 1, 1, 130)
+        fxBox(car, UDim2.new(0, 296, 0, 2), UDim2.new(0, 198, 0, 100), Color3.fromRGB(216, 160, 255), 0.45, 1, 8)
+        fxBox(car, UDim2.new(0, 3, 0, 52), UDim2.new(0, 336, 0, 103), Color3.fromRGB(10, 7, 15), 0.1, 2, 8)
+        -- guong hau
+        fxBox(car, UDim2.new(0, 18, 0, 8), UDim2.new(0, 486, 0, 140), Color3.fromRGB(38, 28, 52), 0.1, 4, 8)
+
+        -- duong chrome than xe + vet sang
+        fxBox(car, UDim2.new(0, 520, 0, 2), UDim2.new(0, 60, 0, 166), Color3.fromRGB(208, 140, 255), 0.3, 1, 7)
+        fxBox(car, UDim2.new(0, 500, 0, 3), UDim2.new(0, 68, 0, 155), Color3.fromRGB(255, 235, 255), 0.72, 2, 7)
+
+        -- duong cua xe
+        fxBox(car, UDim2.new(0, 2, 0, 62), UDim2.new(0, 300, 0, 178), Color3.fromRGB(6, 4, 9), 0.25, 1, 8)
+        fxBox(car, UDim2.new(0, 2, 0, 62), UDim2.new(0, 392, 0, 178), Color3.fromRGB(6, 4, 9), 0.25, 1, 8)
+
+        -- den pha truoc + luong sang
+        local beam = fxBox(car, UDim2.new(0, 190, 0, 50), UDim2.new(0, 596, 0, 162), Color3.fromRGB(255, 240, 255), 0.9, 25, 3)
+        fxAlpha(beam, Color3.fromRGB(255, 245, 255), Color3.fromRGB(168, 85, 247), 0.35, 1, 0)
+        fxBox(car, UDim2.new(0, 42, 0, 15), UDim2.new(0, 494, 0, 158), Color3.fromRGB(255, 250, 255), 0.06, 7, 8)
+
+        -- luoi tan nhiet (dac trung Rolls-Royce)
+        fxBox(car, UDim2.new(0, 26, 0, 50), UDim2.new(0, 540, 0, 176), Color3.fromRGB(12, 9, 16), 0.05, 7, 8)
+        for i = 0, 3 do
+            fxBox(car, UDim2.new(0, 2, 0, 42), UDim2.new(0, 543 + i * 6, 0, 180), Color3.fromRGB(214, 196, 240), 0.35, 1, 9)
+        end
+        -- linh vat tren capo
+        fxBox(car, UDim2.new(0, 2, 0, 16), UDim2.new(0, 552, 0, 138), Color3.fromRGB(240, 224, 255), 0.15, 1, 9)
+        fxBox(car, UDim2.new(0, 8, 0, 8), UDim2.new(0, 549, 0, 132), Color3.fromRGB(255, 245, 255), 0.05, 999, 9)
+
+        -- den hau
+        fxBox(car, UDim2.new(0, 22, 0, 8), UDim2.new(0, 66, 0, 190), Color3.fromRGB(236, 72, 153), 0.1, 4, 8)
+
+        -- banh xe
+        local function wheel(x)
+            fxBox(car, UDim2.new(0, 74, 0, 74), UDim2.new(0, x, 0, 202), Color3.fromRGB(7, 5, 11), 0, 999, 8)
+            fxBox(car, UDim2.new(0, 56, 0, 56), UDim2.new(0, x + 9, 0, 211), Color3.fromRGB(48, 37, 66), 0.05, 999, 9)
+            fxBox(car, UDim2.new(0, 40, 0, 40), UDim2.new(0, x + 17, 0, 219), Color3.fromRGB(23, 17, 32), 0, 999, 10)
+            fxBox(car, UDim2.new(0, 14, 0, 14), UDim2.new(0, x + 30, 0, 232), Color3.fromRGB(206, 150, 255), 0.28, 999, 11)
+        end
+        wheel(120)
+        wheel(430)
+    
+        return car
+    end
+    if not Gui or not Gui.Parent then return end
+
+    local cam = WS and WS.CurrentCamera
+    local vw = 800
+    pcall(function() if cam and cam.ViewportSize then vw = cam.ViewportSize.X end end)
+    local small = vw < 520
+
+    local SP = Instance.new("Frame")
+    SP.Name = "aThuanSplash"
+    SP.Size = UDim2.new(1, 0, 1, 0)
+    SP.BackgroundColor3 = Color3.fromRGB(8, 5, 13)
+    SP.BorderSizePixel = 0
+    SP.ZIndex = 900
+    SP.Parent = Gui
+
+    -- quang nen tim
+    fxBox(SP, UDim2.new(0, 1000, 0, 1000), UDim2.new(0.5, -500, 0, -640), Color3.fromRGB(50, 18, 66), 0.55, 999, 1)
+    fxBox(SP, UDim2.new(0, 640, 0, 640), UDim2.new(0.5, -320, 0.5, 40), Color3.fromRGB(60, 22, 78), 0.72, 999, 1)
+    fxBox(SP, UDim2.new(0, 380, 0, 380), UDim2.new(0.5, -190, 0.5, 120), Color3.fromRGB(168, 85, 247), 0.94, 999, 1)
+    fxBox(SP, UDim2.new(0, 240, 0, 240), UDim2.new(0.5, -120, 0.5, 150), Color3.fromRGB(232, 121, 249), 0.93, 999, 2)
+
+    -- vien toi 2 ben (vignette)
+    local vl = fxBox(SP, UDim2.new(0, 200, 1, 0), UDim2.new(0, 0, 0, 0), Color3.fromRGB(3, 2, 7), 0.35, 0, 3)
+    fxAlpha(vl, Color3.fromRGB(3, 2, 7), Color3.fromRGB(3, 2, 7), 0.05, 1, 0)
+    local vr = fxBox(SP, UDim2.new(0, 200, 1, 0), UDim2.new(1, -200, 0, 0), Color3.fromRGB(3, 2, 7), 0.35, 0, 3)
+    fxAlpha(vr, Color3.fromRGB(3, 2, 7), Color3.fromRGB(3, 2, 7), 1, 0.05, 0)
+
+    -- thuong hieu
+    local brand = Instance.new("TextLabel")
+    brand.BackgroundTransparency = 1
+    brand.Size = UDim2.new(1, 0, 0, small and 38 or 62)
+    brand.Position = UDim2.new(0, 0, 0, small and 34 or 46)
+    brand.Text = "aTHUAN HUB"
+    brand.TextColor3 = Color3.fromRGB(245, 237, 255)
+    brand.TextStrokeColor3 = Color3.fromRGB(168, 85, 247)
+    brand.TextStrokeTransparency = 0.45
+    brand.ZIndex = 6
+    brand.Parent = SP
+    fxFont(brand, "Michroma", small and 24 or 44)
+    if brand.Font == Enum.Font.Gotham then fxFont(brand, "GothamBlack", small and 26 or 46) end
+
+    local sub = Instance.new("TextLabel")
+    sub.BackgroundTransparency = 1
+    sub.Size = UDim2.new(1, 0, 0, 18)
+    sub.Position = UDim2.new(0, 0, 0, small and 74 or 112)
+    sub.Text = "R O L L S - R O Y C E   •   B L O X   F R U I T S"
+    sub.TextColor3 = Color3.fromRGB(217, 167, 255)
+    sub.ZIndex = 6
+    sub.Parent = SP
+    fxFont(sub, "Gotham", small and 8 or 11)
+
+    local eyebrow = Instance.new("TextLabel")
+    eyebrow.BackgroundTransparency = 1
+    eyebrow.Size = UDim2.new(1, 0, 0, 14)
+    eyebrow.Position = UDim2.new(0, 0, 0, small and 14 or 22)
+    eyebrow.Text = "P R E M I U M   I N T E R F A C E"
+    eyebrow.TextColor3 = Color3.fromRGB(142, 116, 168)
+    eyebrow.ZIndex = 6
+    eyebrow.Parent = SP
+    fxFont(eyebrow, "Gotham", small and 7 or 9)
+
+    -- xe chay vao
+    local car = fxCar(SP)
+    local cs = Instance.new("UIScale")
+    cs.Parent = car
+    cs.Scale = math.clamp(vw * 0.92 / 640, 0.4, 1)
+    car.Position = UDim2.new(-0.7, 0, small and 0.56 or 0.6, 0)
+    pcall(function()
+        TweenService:Create(car, TweenInfo.new(2.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0.5, 0, small and 0.56 or 0.6, 0),
+        }):Play()
+    end)
+
+    -- thanh loading
+    local barW, barY = 0.84, (small and -70 or -84)
+    local track = fxBox(SP, UDim2.new(barW, 0, 0, 4), UDim2.new((1 - barW) / 2, 0, 1, barY), Color3.fromRGB(56, 32, 68), 0, 4, 6)
+    local fill = fxBox(track, UDim2.new(0, 0, 1, 0), UDim2.new(0, 0, 0, 0), Color3.fromRGB(200, 132, 252), 0, 2, 7)
+    local fg = Instance.new("UIGradient")
+    fg.Color = ColorSequence.new(Color3.fromRGB(135, 53, 194), Color3.fromRGB(232, 121, 249))
+    fg.Rotation = 0
+    fg.Parent = fill
+    fxBox(track, UDim2.new(1, 0, 1, 0), UDim2.new(0, 0, 0, 0), Color3.fromRGB(168, 85, 247), 0.75, 4, 10)
+
+    local stat = Instance.new("TextLabel")
+    stat.BackgroundTransparency = 1
+    stat.Size = UDim2.new(0.5, 0, 0, 14)
+    stat.Position = UDim2.new((1 - barW) / 2, 0, 1, barY - 22)
+    stat.Text = "● ĐANG KHỞI ĐỘNG HỆ THỐNG"
+    stat.TextColor3 = Color3.fromRGB(169, 148, 187)
+    stat.TextXAlignment = Enum.TextXAlignment.Left
+    stat.ZIndex = 6
+    stat.Parent = SP
+    fxFont(stat, "Gotham", small and 8 or 10)
+
+    local pct = Instance.new("TextLabel")
+    pct.BackgroundTransparency = 1
+    pct.Size = UDim2.new(0.5, 0, 0, 14)
+    pct.Position = UDim2.new(0.5, 0, 1, barY - 22)
+    pct.Text = "0%"
+    pct.TextColor3 = Color3.fromRGB(199, 165, 223)
+    pct.TextXAlignment = Enum.TextXAlignment.Right
+    pct.ZIndex = 6
+    pct.Parent = SP
+    fxFont(pct, "Gotham", small and 8 or 10)
+
+    -- nut bo qua
+    local skip = Instance.new("TextButton")
+    skip.Size = UDim2.new(0, 96, 0, 26)
+    skip.Position = UDim2.new(1, -110, 1, barY - 58)
+    skip.BackgroundColor3 = Color3.fromRGB(33, 18, 46)
+    skip.BackgroundTransparency = 0.35
+    skip.BorderSizePixel = 0
+    skip.Text = "BỎ QUA ▶"
+    skip.TextColor3 = Color3.fromRGB(200, 165, 223)
+    skip.AutoButtonColor = false
+    skip.ZIndex = 8
+    skip.Parent = SP
+    fxFont(skip, "GothamBold", 10)
+    local sk = Instance.new("UICorner")
+    sk.CornerRadius = UDim.new(0, 8)
+    sk.Parent = skip
+    local sst = stroke(skip, Color3.fromRGB(120, 69, 154), 1)
+    sst.Transparency = 0.3
+
+    local t0 = os.clock()
+    task.spawn(function()
+        while SP.Parent do
+            local p = math.clamp((os.clock() - t0) / SPLASH_TIME, 0, 1)
+            pcf(function()
+                fill.Size = UDim2.new(p, 0, 1, 0)
+                pct.Text = tostring(math.floor(p * 100)) .. "%"
+            end)
+            if p >= 1 then break end
+            task.wait(0.05)
+        end
+    end)
+
+    local ended = false
+    local function finish()
+        if ended then return end
+        ended = true
+        local ti = TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        pcall(function() TweenService:Create(SP, ti, { BackgroundTransparency = 1 }):Play() end)
+        pcall(fxFadeAll, SP, ti)
+        task.delay(0.9, function()
+            pcf(function() if SP and SP.Parent then SP:Destroy() end end)
+        end)
+    end
+
+    pcall(function() skip.MouseButton1Click:Connect(finish) end)
+    task.delay(SPLASH_TIME, finish)
+end
 local function buildWindowCore()
     if Gui then pcf(function() Gui:Destroy() end) end
 
@@ -1263,11 +1555,17 @@ local function buildWindowCore()
                 local hum = getHum()
                 local hp = 0
                 if hum then hp = math.floor(hum.Health) end
-                StatusLabel.Text = tostring(LP.Name) .. "  ·  Lv " .. tostring(Flags.last_level or "?") .. "  ·  HP " .. tostring(hp)
+                local mobN = #enemiesList()
+                local tgtTxt = Flags.mob_target and ("  ·  " .. tostring(Flags.mob_target) .. " " .. tostring(Flags.mob_dist or 0) .. "m") or ""
+                StatusLabel.Text = tostring(LP.Name) .. "  ·  Lv " .. tostring(Flags.last_level or "?") .. "  ·  HP " .. tostring(hp) .. "  ·  Quai " .. mobN .. tgtTxt
             end)
             task.wait(2)
         end
     end)
+    if SplashCfg.on then
+        local okS, errS = pcall(makeSplash)
+        if not okS then pcall(function() warn("[splash] " .. tostring(errS)) end) end
+    end
 end
 
 ---------------------------------------------------------------- GUI an toan: don ban cu, kiem tra, khung du phong + bao loi ngay tren cua so
@@ -4406,6 +4704,304 @@ do
 
     notify("Engine patch v4.3: +" .. tostring(patched or 0) .. " tinh nang", "info", 3)
 end
+
+---------------------------------------------------------------- ====== ENGINE V5: QUET QUAI + DANH NHANH (ban sua loi goc) ======
+(function()
+    ---------------------------------------------------------------- 1) QUET QUAI TOAN MAP
+    -- Blox Fruits khong co folder workspace.Enemies: quai nam truc tiep trong Workspace.
+    -- Ban cu chi doc workspace.Enemies -> danh sach rong -> farm/aura/esp mu tit.
+    local NON_MOB = {
+        "dealer", "vendor", "shop", "store", "market", "seller", "trader",
+        "quest", "npc", "guide", "portal", "spawn", "boat", "flag",
+        "trial", "race", "bounty", "training", "blacksmith", "bartender",
+        "doctor", "cousin", "barrel", "chest", "gravestone", "sign",
+    }
+
+    local function mfloor(v)
+        v = tonumber(v)
+        if not v then return 0 end
+        return math.floor(v)
+    end
+
+    local function badName(n)
+        local l = string.lower(tostring(n or ""))
+        for i = 1, #NON_MOB do
+            if string.find(l, NON_MOB[i], 1, true) then return true end
+        end
+        return false
+    end
+
+    local function isPlayerModel(m)
+        local ok, plr = pcall(function() return Players:GetPlayerFromCharacter(m) end)
+        return ok and plr ~= nil
+    end
+
+    local function isMob(m)
+        if not m or not m:IsA("Model") then return nil end
+        if m == LP.Character or isPlayerModel(m) then return nil end
+        local h = m:FindFirstChildOfClass("Humanoid")
+        if not h then return nil end
+        local root = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+        if not root then return nil end
+        if h.Health <= 0 then return nil end
+        if badName(m.Name) then return nil end
+        return m, root
+    end
+
+    local function addFrom(container, out, depth)
+        local ok, kids = pcall(function() return container:GetChildren() end)
+        if not ok or not kids then return end
+        for _, c in ipairs(kids) do
+            local m = isMob(c)
+            if m then
+                out[#out + 1] = m
+            elseif depth > 0 and c:IsA("Folder") then
+                local ln = string.lower(c.Name)
+                if string.find(ln, "enem", 1, true) or string.find(ln, "mob", 1, true)
+                    or string.find(ln, "char", 1, true) or string.find(ln, "unit", 1, true)
+                    or string.find(ln, "npc", 1, true) then
+                    addFrom(c, out, depth - 1)
+                end
+            end
+        end
+    end
+
+    local mobCache, mobCacheAt = {}, 0
+
+    local function scanMobs()
+        local out = {}
+        addFrom(WS, out, 1)
+        return out
+    end
+
+    enemiesList = function()
+        local now = clock()
+        if (now - mobCacheAt) >= 0.35 then
+            mobCache = scanMobs()
+            mobCacheAt = now
+            Flags.mob_count = #mobCache
+        end
+        return mobCache
+    end
+
+    ---------------------------------------------------------------- 2) DANH NHANH THAT
+    local function aimAtModel(m)
+        if not m then return end
+        local root = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+        if not root then return end
+        pcf(function()
+            local cam = WS.CurrentCamera
+            if cam then cam.CFrame = CFrame.new(cam.CFrame.Position, root.Position) end
+        end)
+    end
+
+    -- click that vao GIUA man hinh (ban cu click 0,0 = goc trai tren -> chem khong trung gi)
+    local function virtualClick()
+        pcf(function()
+            local cam = WS.CurrentCamera
+            local vp = cam and cam.ViewportSize
+            VirtualUser:CaptureController()
+            if vp then
+                VirtualUser:ClickButton1(Vector2.new(vp.X / 2, vp.Y / 2))
+            else
+                VirtualUser:ClickButton1(Vector2.new(0, 0))
+            end
+        end)
+    end
+
+    local atkToolAt, atkToolRef = 0, nil
+
+    local function weaponInHand()
+        local c = LP.Character
+        if not c then return nil end
+        local t = c:FindFirstChildOfClass("Tool")
+        if t then return t end
+        if atkToolRef and atkToolRef.Parent == c then return atkToolRef end
+        if (clock() - atkToolAt) > 1.2 then
+            atkToolAt = clock()
+            local got = equipForAttack()
+            if got and got.Parent == c then
+                atkToolRef = got
+                return got
+            end
+        end
+        return nil
+    end
+
+    attackOnce = function(hits)
+        hits = mfloor(hits)
+        if hits < 1 then hits = 1 end
+        local c = LP.Character
+        if not c then return end
+
+        local tool = weaponInHand()
+        -- dang cam trai (fruit) ma bat auto weapon -> doi sang vu khi that
+        if tool and Flags.c_weapon and isFruit(tool) then
+            pcf(equipTool, "sword")
+            local got = c:FindFirstChildOfClass("Tool")
+            if got then tool = got end
+        end
+
+        local tgt = nearestEnemy(Flags.mob_filter or "")
+        if not tgt and Flags.c_fast then tgt = nearestEnemy("") end
+        if tgt then aimAtModel(tgt) end
+
+        for i = 1, hits do
+            if tool and tool.Parent == c then
+                pcf(function() tool:Activate() end)
+            end
+            virtualClick()
+            if i < hits then task.wait(0.03) end
+        end
+    end
+
+    ---------------------------------------------------------------- 3) FARM THONG MINH
+    local lastNoMob = 0
+
+    local function bringNear(hrp)
+        if not Flags.bring_mobs then return end
+        pcf(function()
+            local range = Flags.bring_range or 120
+            for _, m in ipairs(enemiesList()) do
+                local root = m:FindFirstChild("HumanoidRootPart")
+                if root and (root.Position - hrp.Position).Magnitude <= range then
+                    root.CFrame = CFrame.new(hrp.Position + Vector3.new(math.random(-8, 8), 2, math.random(-8, 8)))
+                end
+            end
+        end)
+    end
+
+    farmStep = function(dt, filter, speed)
+        if not every("farm_tick", speed or Flags.farm_speed or 0.2) then return end
+        local hrp = getHRP()
+        if not hrp then return end
+
+        local target, d = nearestEnemy(filter or "")
+        if not target and filter and filter ~= "" then
+            target, d = nearestEnemy("")
+        end
+
+        if not target then
+            Flags.mob_target = nil
+            if (clock() - lastNoMob) > 8 then
+                lastNoMob = clock()
+                notify("Khong thay quai · doi vung hoac nhap Mob Filter", "info", 3)
+            end
+            return
+        end
+
+        local maxR = Flags.farm_range or 500
+        local hardR = math.max(maxR * 4, 2000)
+        if d and d > hardR then
+            Flags.mob_target = nil
+            if (clock() - lastNoMob) > 8 then
+                lastNoMob = clock()
+                notify("Quai gan nhat " .. mfloor(d) .. "m (qua xa)", "info", 3)
+            end
+            return
+        end
+        if d and d > maxR and (clock() - lastNoMob) > 6 then
+            lastNoMob = clock()
+            notify("Quai o xa " .. mfloor(d) .. "m · dang lao toi", "info", 2)
+        end
+
+        Flags.mob_target = target.Name
+        Flags.mob_dist = mfloor(d)
+
+        local root = target:FindFirstChild("HumanoidRootPart") or target.PrimaryPart
+        if root and d and d > 10 then
+            if Flags.fast_farm and d < 150 then
+                pcf(tweenTo, root.Position)
+            else
+                tpTo(root.Position)
+            end
+        end
+
+        aimAtModel(target)
+        attackOnce(math.floor(Flags.atk_hits or 1))
+        bringNear(hrp)
+    end
+
+    ---------------------------------------------------------------- 4) NUT KIEM TRA QUET QUAI
+    pcf(function()
+        btn("FARM", "Quet quai quanh day (test)", function()
+            local list = scanMobs()
+            local hrp = getHRP()
+            if #list == 0 then
+                notify("Khong thay quai nao · dang o Safe Zone hoac map khong co mob", "bad", 4)
+                return
+            end
+            if hrp then
+                table.sort(list, function(a, b)
+                    local ra = a:FindFirstChild("HumanoidRootPart")
+                    local rb = b:FindFirstChild("HumanoidRootPart")
+                    local da = (ra and hrp) and (ra.Position - hrp.Position).Magnitude or 99999
+                    local db = (rb and hrp) and (rb.Position - hrp.Position).Magnitude or 99999
+                    return da < db
+                end)
+            end
+            local parts = {}
+            for i = 1, math.min(3, #list) do
+                local r = list[i]:FindFirstChild("HumanoidRootPart")
+                local dd = (r and hrp) and mfloor((r.Position - hrp.Position).Magnitude) or 0
+                parts[#parts + 1] = list[i].Name .. " " .. dd .. "m"
+            end
+            notify("Thay " .. #list .. " quai: " .. table.concat(parts, ", "), "good", 5)
+        end)
+    end)
+
+    ---------------------------------------------------------------- 5) VONG LAP PHU: danh khi dung gan quai
+    -- vong lap nay bao dam "danh nhanh" van chay ke ca khi khong cam tool luc bat
+    task.spawn(function()
+        while not Unloaded do
+            if (Flags.c_fast or Flags.af_nearest or Flags.af_level or Flags.af_quest) and not Flags.c_multi then
+                pcf(function()
+                    local c = LP.Character
+                    if c and not c:FindFirstChildOfClass("Tool") then weaponInHand() end
+                end)
+            end
+            task.wait(1)
+        end
+    end)
+
+    ---------------------------------------------------------------- 6) AUTO FARM LEVEL: danh that + tra quest
+    local function farmLevelStep(dt)
+        if not (farmState.quest and farmState.quest.quest) then
+            if every("afl_start", 6) then pcf(startQuestAuto) end
+        end
+        farmStep(dt, Flags.mob_filter or "", Flags.farm_speed)
+        if every("afl_done", 8) then pcf(completeQuestAuto) end
+    end
+    Handlers["af_level"] = farmLevelStep
+    Handlers["af_quest"] = farmLevelStep
+
+    ---------------------------------------------------------------- 7) canh bao khi khong co vu khi
+    local warnedNoTool = false
+    task.spawn(function()
+        while not Unloaded do
+            if (Flags.c_fast or Flags.af_nearest or Flags.af_level) then
+                local c = LP.Character
+                local bp = LP:FindFirstChild("Backpack")
+                local hasTool = c and c:FindFirstChildOfClass("Tool") ~= nil
+                local hasInBag = false
+                if bp then
+                    for _, t in ipairs(bp:GetChildren()) do
+                        if t:IsA("Tool") then hasInBag = true break end
+                    end
+                end
+                if not hasTool and not hasInBag and not warnedNoTool then
+                    warnedNoTool = true
+                    notify("Tay khong · mo Backpack lay vu khi roi bat lai", "bad", 5)
+                elseif hasTool or hasInBag then
+                    warnedNoTool = false
+                end
+            end
+            task.wait(4)
+        end
+    end)
+
+    notify("Engine v5: quet quai + danh nhanh da sua", "good", 4)
+end)()
 
 local errorCount = {}
 
