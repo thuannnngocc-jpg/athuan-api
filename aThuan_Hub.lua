@@ -20,7 +20,7 @@ local LP                = Players.LocalPlayer
 
 ---------------------------------------------------------------- theme (tim vu tru)
 local AppName = "aThuan Hub"
-local AppVer  = "4.0 COSMIC"
+local AppVer  = "4.2 COSMIC"
 
 local Theme = {
     BG      = Color3.fromRGB(9, 6, 18),
@@ -845,14 +845,14 @@ end
 
 ---------------------------------------------------------------- build main window
 ---------------------------------------------------------------- build main window
-local function buildWindow()
+local function buildWindowCore()
     if Gui then pcf(function() Gui:Destroy() end) end
 
     Gui = Instance.new("ScreenGui")
     Gui.Name = "aThuanHub"
     Gui.ResetOnSpawn = false
     Gui.IgnoreGuiInset = true
-    Gui.DisplayOrder = 999
+    Gui.DisplayOrder = 9999
     Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     pcf(function() Gui.Parent = game:GetService("CoreGui") end)
     if not Gui.Parent then Gui.Parent = LP:WaitForChild("PlayerGui") end
@@ -879,7 +879,7 @@ local function buildWindow()
     bgGrad.Parent = Main
 
     -- tang van tinh (nebula)
-    local function nebula(sz, px, py, col, tr)
+    local function nebula(sz, px, col, tr)
         local f = Instance.new("Frame")
         f.Size = UDim2.new(0, sz, 0, sz)
         f.Position = px
@@ -1215,6 +1215,167 @@ local function buildWindow()
             task.wait(2)
         end
     end)
+end
+
+---------------------------------------------------------------- GUI an toan: don ban cu, kiem tra, khung du phong + bao loi ngay tren cua so
+local BuildErr = nil
+
+local function isOurGui(g)
+    local ok, flag = pcall(function()
+        local n = string.lower(tostring(g.Name))
+        if n == "athuanhub" or n == "athuan hub" or n == "redhubx" or n == "athuanhubgui" or n == "redhubgui" then
+            return true
+        end
+        for _, c in ipairs(g:GetChildren()) do
+            if c.Name == "Root" and (c:FindFirstChild("Sidebar") or c:FindFirstChild("Header")) then
+                return true
+            end
+        end
+        return false
+    end)
+    return ok and flag
+end
+
+-- xoa cac cua so cua lan chay truoc con sot lai trong CoreGui/PlayerGui
+local function purgeOldGuis()
+    local holders = {}
+    pcf(function() holders[#holders + 1] = game:GetService("CoreGui") end)
+    pcf(function() holders[#holders + 1] = LP:FindFirstChild("PlayerGui") end)
+    for _, h in ipairs(holders) do
+        if h then
+            for _, g in ipairs(h:GetChildren()) do
+                if g ~= Gui and g:IsA("ScreenGui") and isOurGui(g) then
+                    pcf(function() g:Destroy() end)
+                end
+            end
+        end
+    end
+end
+
+local function verifyUI()
+    if not Gui or not Gui.Parent then return false, "khong gan duoc vao man hinh" end
+    if not Main or not Main.Parent then return false, "khong tao duoc cua so" end
+    if not Sidebar or not Content then return false, "thieu sidebar hoac content" end
+    local n = 0
+    for _, c in ipairs(Main:GetChildren()) do
+        if c:IsA("GuiObject") then n = n + 1 end
+    end
+    if n < 6 then return false, "cua so chi co " .. n .. " phan tu" end
+    if #Sidebar:GetChildren() < 3 then return false, "sidebar rong" end
+    return true
+end
+
+-- khung toi gian: khong gradient, khong hieu ung -> chac chan hien ra
+local function buildFallback(errText)
+    purgeOldGuis()
+
+    Gui = Instance.new("ScreenGui")
+    Gui.Name = "aThuanHub"
+    Gui.ResetOnSpawn = false
+    Gui.IgnoreGuiInset = true
+    Gui.DisplayOrder = 9999
+    pcf(function() Gui.Parent = game:GetService("CoreGui") end)
+    if not Gui.Parent then Gui.Parent = LP:WaitForChild("PlayerGui") end
+
+    Main = Instance.new("Frame")
+    Main.Name = "Root"
+    Main.Size = UDim2.new(0, 560, 0, 400)
+    Main.Position = UDim2.new(0.5, -280, 0.5, -200)
+    Main.BackgroundColor3 = Color3.fromRGB(24, 16, 42)
+    Main.BorderSizePixel = 0
+    Main.ClipsDescendants = true
+    Main.Parent = Gui
+    corner(Main, 12)
+
+    local hd = Instance.new("Frame")
+    hd.Name = "Header"
+    hd.Size = UDim2.new(1, 0, 0, 46)
+    hd.BackgroundColor3 = Color3.fromRGB(60, 32, 100)
+    hd.BorderSizePixel = 0
+    hd.Parent = Main
+
+    local tl = mkLabel(hd, AppName .. "  v" .. AppVer, UDim2.new(1, -20, 0, 20), Color3.new(1, 1, 1), true)
+    tl.Position = UDim2.new(0, 12, 0, 6)
+    tl.TextSize = 15
+
+    local warnLab = mkLabel(hd, "UI loi: " .. string.sub(tostring(errText), 1, 90), UDim2.new(1, -20, 0, 14), Color3.fromRGB(255, 120, 120), false)
+    warnLab.Position = UDim2.new(0, 12, 0, 26)
+    warnLab.TextSize = 10
+
+    Sidebar = Instance.new("ScrollingFrame")
+    Sidebar.Name = "Sidebar"
+    Sidebar.Size = UDim2.new(0, 130, 1, -58)
+    Sidebar.Position = UDim2.new(0, 8, 0, 48)
+    Sidebar.BackgroundColor3 = Color3.fromRGB(34, 24, 58)
+    Sidebar.BorderSizePixel = 0
+    Sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
+    Sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Sidebar.ScrollBarThickness = 2
+    Sidebar.Parent = Main
+    local sl = Instance.new("UIListLayout")
+    sl.Padding = UDim.new(0, 4)
+    sl.Parent = Sidebar
+    pad(Sidebar, 6, 6, 6, 6)
+
+    Content = Instance.new("ScrollingFrame")
+    Content.Name = "Content"
+    Content.Size = UDim2.new(1, -158, 1, -58)
+    Content.Position = UDim2.new(0, 148, 0, 48)
+    Content.BackgroundColor3 = Color3.fromRGB(30, 22, 52)
+    Content.BorderSizePixel = 0
+    Content.CanvasSize = UDim2.new(0, 0, 0, 0)
+    Content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Content.ScrollBarThickness = 2
+    Content.Parent = Main
+    pad(Content, 8, 10, 8, 12)
+
+    FooterBar = Instance.new("Frame")
+    FooterBar.Size = UDim2.new(1, 0, 0, 6)
+    FooterBar.Position = UDim2.new(0, 0, 1, -6)
+    FooterBar.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+    FooterBar.BorderSizePixel = 0
+    FooterBar.Parent = Main
+
+    ToastHolder = Instance.new("Frame")
+    ToastHolder.Name = "Toasts"
+    ToastHolder.Size = UDim2.new(0, 272, 0, 320)
+    ToastHolder.Position = UDim2.new(1, -288, 0, 12)
+    ToastHolder.BackgroundTransparency = 1
+    ToastHolder.Parent = Gui
+
+    MiniBtn = Instance.new("TextButton")
+    MiniBtn.Size = UDim2.new(0, 46, 0, 46)
+    MiniBtn.Position = UDim2.new(1, -60, 0.5, 100)
+    MiniBtn.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+    MiniBtn.BorderSizePixel = 0
+    MiniBtn.Text = "aT"
+    MiniBtn.Font = Enum.Font.GothamBold
+    MiniBtn.TextSize = 15
+    MiniBtn.TextColor3 = Color3.new(1, 1, 1)
+    MiniBtn.Visible = false
+    MiniBtn.Parent = Gui
+    corner(MiniBtn, 23)
+    MiniBtn.MouseButton1Click:Connect(function()
+        Main.Visible = true
+        MiniBtn.Visible = false
+    end)
+end
+
+local function buildWindow()
+    pcf(purgeOldGuis)
+    local ok, err = pcall(buildWindowCore)
+    if not ok then BuildErr = tostring(err) end
+    local good, why = verifyUI()
+    if not good then
+        BuildErr = (BuildErr and (BuildErr .. " | ") or "") .. tostring(why)
+        pcf(function() if Gui then Gui:Destroy() end end)
+        Gui, Main, Sidebar, Content = nil, nil, nil, nil
+        local ok2, err2 = pcall(buildFallback, BuildErr)
+        if not ok2 then BuildErr = tostring(BuildErr) .. " / fallback: " .. tostring(err2) end
+        pcall(function() warn("[aThuan Hub] UI loi -> dung khung du phong: " .. tostring(BuildErr)) end)
+    else
+        pcall(function() warn("[aThuan Hub] UI OK v" .. AppVer) end)
+    end
 end
 
 ---------------------------------------------------------------- add element
