@@ -19,6 +19,8 @@ local CONFIG = {
     Source = "https://raw.githubusercontent.com/kazzzmo/Bloxfruitsnokey/refs/heads/main/teddyhubNew.lua",
     GateTitle = "aThuan BloxFruit",
     AccentColor = Color3.fromRGB(138, 43, 226),
+    GetKeyUrl = "https://fnote.net/notes/Anr60P",
+    DiscordUrl = "https://discord.gg/D4BPqVbrnm",
 }
 
 -- Avatar aThuan (base64 PNG 64x64) - thay cho avatar Teddy
@@ -94,6 +96,22 @@ local function applyOverlay(root)
                 if string.find(n, "teddy") or string.find(n, "logo") or string.find(n, "avatar") or string.find(n, "icon") then
                     obj.Image = avatarAssetId
                 end
+                -- Đè luôn mọi avatar roblox (rbxthumb) của script gốc
+                pcall(function()
+                    local img = tostring(obj.Image or "")
+                    if string.find(img, "rbxthumb", 1, true) or string.find(img, "rbxassetid://18782762381", 1, true) then
+                        obj.Image = avatarAssetId
+                    end
+                end)
+            end
+            -- Đè link Discord cũ của script gốc bằng link mới
+            if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+                pcall(function()
+                    local t = obj.Text or ""
+                    if string.find(t, "discord.gg/", 1, true) then
+                        obj.Text = string.gsub(t, "discord%.gg/[%w%-_]+", CONFIG.DiscordUrl)
+                    end
+                end)
             end
         end
     end)
@@ -176,7 +194,7 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 pcall(function() ScreenGui.Parent = PlayerGui end)
 
--- Nền tối kiểu vũ trụ
+-- ===== Nền tối kiểu vũ trụ + nebula nhiều màu =====
 local BG = Instance.new("Frame")
 BG.Size = UDim2.new(1, 0, 1, 0)
 BG.BackgroundColor3 = Color3.fromRGB(5, 0, 15)
@@ -185,12 +203,39 @@ BG.Parent = ScreenGui
 
 local BgGradient = Instance.new("UIGradient")
 BgGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 0, 30)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(25, 5, 60)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 0, 20)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 0, 25)),
+    ColorSequenceKeypoint.new(0.35, Color3.fromRGB(30, 5, 70)),
+    ColorSequenceKeypoint.new(0.7, Color3.fromRGB(15, 0, 40)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(3, 0, 12)),
 })
-BgGradient.Rotation = 90
+BgGradient.Rotation = 115
 BgGradient.Parent = BG
+
+-- Nebula tím/hồng/xanh mờ tạo chiều sâu galaxy
+local function makeNebula(size, pos, color, transparency)
+    local n = Instance.new("Frame")
+    n.Size = UDim2.new(0, size, 0, size)
+    n.Position = pos
+    n.BackgroundColor3 = color
+    n.BackgroundTransparency = transparency
+    n.BorderSizePixel = 0
+    n.Parent = BG
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(1, 0)
+    c.Parent = n
+    local g = Instance.new("UIGradient")
+    g.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(0.5, 0.6),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    g.Parent = n
+    return n
+end
+
+local nebula1 = makeNebula(500, UDim2.new(0.1, 0, 0.05, 0), Color3.fromRGB(120, 30, 200), 0.93)
+local nebula2 = makeNebula(450, UDim2.new(0.65, 0, 0.55, 0), Color3.fromRGB(200, 50, 150), 0.95)
+local nebula3 = makeNebula(380, UDim2.new(0.55, 0, 0.02, 0), Color3.fromRGB(40, 90, 220), 0.94)
 
 -- ===== HIỆU ỨNG GALAXY: NGÔI SAO RƠI (particle) =====
 local starFolder = Instance.new("Frame")
@@ -199,35 +244,47 @@ starFolder.BackgroundTransparency = 1
 starFolder.Parent = BG
 
 local stars = {}
-local STAR_COUNT = 60
+local STAR_COUNT = 110
 
 math.randomseed(os.time())
+
+local STAR_COLORS = {
+    Color3.fromRGB(255, 255, 255),
+    Color3.fromRGB(190, 160, 255),
+    Color3.fromRGB(140, 190, 255),
+    Color3.fromRGB(255, 210, 150),
+    Color3.fromRGB(255, 160, 220),
+}
 
 for i = 1, STAR_COUNT do
     local star = Instance.new("Frame")
     local size = math.random(1, 3)
     star.Size = UDim2.new(0, size, 0, size)
     star.Position = UDim2.new(math.random(), 0, math.random(), 0)
-    star.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    star.BackgroundTransparency = math.random(20, 70) / 100
+    star.BackgroundColor3 = STAR_COLORS[math.random(1, #STAR_COLORS)]
+    star.BackgroundTransparency = math.random(10, 70) / 100
     star.BorderSizePixel = 0
     star.Parent = starFolder
 
     local glow = Instance.new("UIStroke")
-    glow.Color = Color3.fromRGB(180, 150, 255)
+    glow.Color = star.BackgroundColor3
     glow.Thickness = 0.5
     glow.Transparency = 0.5
     glow.Parent = star
 
     table.insert(stars, {
         obj = star,
-        speed = math.random(15, 60) / 100,
-        drift = (math.random() - 0.5) * 0.0004,
+        speed = math.random(15, 75) / 100,
+        drift = (math.random() - 0.5) * 0.0005,
+        twinklePhase = math.random() * math.pi * 2,
+        twinkleSpeed = math.random(2, 6),
     })
 end
 
--- Vòng lặp animation: sao rơi nhẹ + trôi ngang
+-- Vòng lặp animation: sao rơi nhẹ + trôi ngang + nhấp nháy
+local elapsed = 0
 local conn = RunService.RenderStepped:Connect(function(dt)
+    elapsed = elapsed + dt
     for _, s in ipairs(stars) do
         local pos = s.obj.Position
         local newY = pos.Y.Scale + s.speed * dt
@@ -239,10 +296,13 @@ local conn = RunService.RenderStepped:Connect(function(dt)
         if newX > 1.02 then newX = -0.02 end
         if newX < -0.02 then newX = 1.02 end
         s.obj.Position = UDim2.new(newX, 0, newY, 0)
+        -- Twinkle: nhấp nháy nhẹ như sao thật
+        local tw = 0.5 + 0.5 * math.sin(elapsed * s.twinkleSpeed + s.twinklePhase)
+        s.obj.BackgroundTransparency = 0.15 + 0.55 * tw
     end
 end)
 
--- Thiên hà xoay (2 dải sáng mờ)
+-- Thiên hà xoay (3 dải sáng mờ xoay chậm)
 local galaxy1 = Instance.new("Frame")
 galaxy1.Size = UDim2.new(0, 600, 0, 600)
 galaxy1.Position = UDim2.new(0.5, -300, 0.5, -300)
@@ -265,6 +325,17 @@ local gc2 = Instance.new("UICorner")
 gc2.CornerRadius = UDim.new(1, 0)
 gc2.Parent = galaxy2
 
+local galaxy3 = Instance.new("Frame")
+galaxy3.Size = UDim2.new(0, 300, 0, 300)
+galaxy3.Position = UDim2.new(0.5, -150, 0.5, -150)
+galaxy3.BackgroundColor3 = Color3.fromRGB(220, 60, 160)
+galaxy3.BackgroundTransparency = 0.95
+galaxy3.BorderSizePixel = 0
+galaxy3.Parent = BG
+local gc3 = Instance.new("UICorner")
+gc3.CornerRadius = UDim.new(1, 0)
+gc3.Parent = galaxy3
+
 task.spawn(function()
     while galaxy1.Parent do
         TweenService:Create(galaxy1, TweenInfo.new(20, Enum.EasingStyle.Linear), {
@@ -273,14 +344,17 @@ task.spawn(function()
         TweenService:Create(galaxy2, TweenInfo.new(30, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
             Rotation = -360
         }):Play()
+        TweenService:Create(galaxy3, TweenInfo.new(25, Enum.EasingStyle.Linear), {
+            Rotation = 360
+        }):Play()
         task.wait(20)
     end
 end)
 
 -- ===== FRAME CHÍNH =====
 local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 400, 0, 300)
-Frame.Position = UDim2.new(0.5, -200, 0.5, -150)
+Frame.Size = UDim2.new(0, 400, 0, 340)
+Frame.Position = UDim2.new(0.5, -200, 0.5, -170)
 Frame.BackgroundColor3 = Color3.fromRGB(15, 10, 30)
 Frame.BorderSizePixel = 0
 Frame.Parent = ScreenGui
@@ -306,7 +380,7 @@ UIGradient.Transparency = NumberSequence.new({
 })
 UIGradient.Parent = Frame
 
--- Avatar aThuan (từ base64, thay cho avatar Teddy)
+-- Avatar aThuan: overlay + fallback avatar hình sao nếu không có ảnh
 local AvatarFrame = Instance.new("Frame")
 AvatarFrame.Size = UDim2.new(0, 74, 0, 74)
 AvatarFrame.Position = UDim2.new(0.5, -37, 0, 12)
@@ -319,6 +393,49 @@ Avatar.BackgroundTransparency = 1
 Avatar.Image = avatarAssetId
 Avatar.Parent = AvatarFrame
 
+-- Phát hiện avatar load lỗi -> fallback sang avatar sao tự vẽ
+local avatarFailed = false
+Avatar.MouseEnter:Connect(function() end) -- noop giữ property
+task.spawn(function()
+    task.wait(3)
+    if not avatarFailed and Avatar.IsLoaded == false then
+        avatarFailed = true
+        Avatar.Image = "rbxassetid://18782762381"
+    end
+end)
+
+-- Fallback đẹp: avatar sao galaxy tự vẽ bằng Frame (luôn hiện, không cần asset)
+local AvatarStar = Instance.new("Frame")
+AvatarStar.Size = UDim2.new(0, 58, 0, 58)
+AvatarStar.Position = UDim2.new(0.5, -29, 0.5, -29)
+AvatarStar.BackgroundColor3 = Color3.fromRGB(90, 40, 180)
+AvatarStar.BackgroundTransparency = 0.1
+AvatarStar.BorderSizePixel = 0
+AvatarStar.Visible = false
+AvatarStar.Parent = AvatarFrame
+local AvatarStarCorner = Instance.new("UICorner")
+AvatarStarCorner.CornerRadius = UDim.new(1, 0)
+AvatarStarCorner.Parent = AvatarStar
+local AvatarStarStroke = Instance.new("UIStroke")
+AvatarStarStroke.Color = Color3.fromRGB(255, 215, 0)
+AvatarStarStroke.Thickness = 2
+AvatarStarStroke.Parent = AvatarStar
+local AvatarStarText = Instance.new("TextLabel")
+AvatarStarText.Size = UDim2.new(1, 0, 1, 0)
+AvatarStarText.BackgroundTransparency = 1
+AvatarStarText.Text = "★"
+AvatarStarText.TextColor3 = Color3.fromRGB(255, 235, 150)
+AvatarStarText.Font = Enum.Font.GothamBold
+AvatarStarText.TextSize = 32
+AvatarStarText.Parent = AvatarStar
+
+task.spawn(function()
+    task.wait(4)
+    if not Avatar.IsLoaded then
+        AvatarStar.Visible = true
+    end
+end)
+
 local AvatarCorner = Instance.new("UICorner")
 AvatarCorner.CornerRadius = UDim.new(1, 0)
 AvatarCorner.Parent = Avatar
@@ -330,7 +447,7 @@ AvatarStroke.Parent = Avatar
 
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 44)
-Title.Position = UDim2.new(0, 0, 0, 90)
+Title.Position = UDim2.new(0, 0, 0, 84)
 Title.BackgroundTransparency = 1
 Title.Text = CONFIG.GateTitle
 Title.TextColor3 = Color3.fromRGB(230, 220, 255)
@@ -407,6 +524,73 @@ Status.TextColor3 = Color3.fromRGB(255, 120, 120)
 Status.Font = Enum.Font.Gotham
 Status.TextSize = 13
 Status.Parent = Frame
+
+-- ===== HÀNG NÚT DƯỚI: LẤY KEY | DISCORD =====
+local BottomRow = Instance.new("Frame")
+BottomRow.Size = UDim2.new(1, -60, 0, 34)
+BottomRow.Position = UDim2.new(0, 30, 0, 290)
+BottomRow.BackgroundTransparency = 1
+BottomRow.Parent = Frame
+
+local function makeMiniBtn(text, accent)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.485, 0, 1, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 18, 55)
+    btn.Text = text
+    btn.TextColor3 = accent
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 13
+    btn.Parent = BottomRow
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = btn
+    local s = Instance.new("UIStroke")
+    s.Color = accent
+    s.Thickness = 1
+    s.Transparency = 0.4
+    s.Parent = btn
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(45, 28, 80)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(30, 18, 55)}):Play()
+    end)
+    return btn
+end
+
+local GetKeyBtn = makeMiniBtn("🔑 LẤY KEY", Color3.fromRGB(255, 215, 0))
+local DiscordBtn = makeMiniBtn("💬 DISCORD", Color3.fromRGB(120, 170, 255))
+DiscordBtn.Position = UDim2.new(0.515, 0, 0, 0)
+
+local function copyText(txt)
+    local ok = pcall(function()
+        if setclipboard then setclipboard(txt) end
+        if toclipboard then toclipboard(txt) end
+    end)
+    return ok
+end
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+    if copyText(CONFIG.GetKeyUrl) then
+        GetKeyBtn.Text = "✓ ĐÃ COPY LINK KEY"
+        notify("Đã copy link lấy key! Dán vào trình duyệt để lấy key", 4)
+        task.wait(2)
+        GetKeyBtn.Text = "🔑 LẤY KEY"
+    else
+        notify("Link lấy key: " .. CONFIG.GetKeyUrl, 8)
+    end
+end)
+
+DiscordBtn.MouseButton1Click:Connect(function()
+    if copyText(CONFIG.DiscordUrl) then
+        DiscordBtn.Text = "✓ ĐÃ COPY DISCORD"
+        notify("Đã copy link Discord mới!", 4)
+        task.wait(2)
+        DiscordBtn.Text = "💬 DISCORD"
+    else
+        notify("Discord: " .. CONFIG.DiscordUrl, 8)
+    end
+end)
 
 -- Hiệu ứng hover cho nút
 CheckBtn.MouseEnter:Connect(function()
