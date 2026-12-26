@@ -16,7 +16,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 
 local CONFIG = {
     KeysUrl = "https://raw.githubusercontent.com/thuannnngocc-jpg/hotrokeotam/main/keys.json",
-    Source = "https://raw.githubusercontent.com/kazzzmo/Bloxfruitsnokey/refs/heads/main/aThuanHub.lua",
+    Source = "https://raw.githubusercontent.com/kazzzmo/Bloxfruitsnokey/refs/heads/main/teddyhubNew.lua",
     GateTitle = "aThuan BloxFruit",
     AccentColor = Color3.fromRGB(138, 43, 226),
 }
@@ -34,7 +34,12 @@ local function notify(text, duration)
     end)
 end
 
+-- ============ GATE KEY UI (GALAXY THEME) ============
+-- (Script gốc CHỈ load sau khi key hợp lệ, xem hàm loadSourceScript bên dưới)
+-- (ScreenGui đã khai báo ở trên, phần này chỉ vẽ UI)
+
 -- ============ HỦY BẢNG KEY THỨ 2 CỦA SCRIPT GỐC ============
+-- (Chạy SAU khi ScreenGui đã khai báo, guard mới hoạt động đúng)
 task.spawn(function()
     local patterns = { "KEY SYSTEM", "Key System", "LẤY LINK KEY", "KIỂM TRA KEY", "Teddy Hub", "TEDDY HUB" }
     local deadline = os.time() + 60
