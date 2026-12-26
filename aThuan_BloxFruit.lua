@@ -1,9 +1,9 @@
 --[[
-    aThuan BloxFruit - Key Gate v9
+    aThuan BloxFruit - Key Gate v10
     - Skin galaxy tím, hiệu ứng mượt
     - Check key qua keys.json trên GitHub
-    - Key đúng -> load script gốc yinhub
-    - Tự destroy bảng "KEY SYSTEM" thứ 2 của script gốc (quét PlayerGui 60s)
+    - Key đúng -> load Teddy Hub (nokey)
+    - Tự destroy bảng "KEY SYSTEM" nếu script gốc có (quét PlayerGui 60s)
 ]]
 
 local Players = game:GetService("Players")
@@ -15,7 +15,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 
 local CONFIG = {
     KeysUrl = "https://raw.githubusercontent.com/thuannnngocc-jpg/hotrokeotam/main/keys.json",
-    Source = "https://raw.githubusercontent.com/Lboydz/script/refs/heads/main/yinhub-keyless.lua",
+    Source = "https://raw.githubusercontent.com/kazzzmo/Bloxfruitsnokey/refs/heads/main/teddyhubNew.lua",
     GateTitle = "aThuan  BloxFruit",
     AccentColor = Color3.fromRGB(138, 43, 226),
 }
