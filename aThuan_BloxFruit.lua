@@ -1,8 +1,8 @@
 --[[
-    aThuan BloxFruit - Key Gate v11
+    aThuan BloxFruit - Key Gate v12 (TÍCH HỢP OVERLAY)
     - Nền galaxy thiên hà sao rơi (particle)
     - Check key qua keys.json trên GitHub
-    - Key đúng -> load script gốc (nokey)
+    - Key đúng -> load script gốc (nokey) + TỰ ĐỘNG ĐÈ "Teddy Hub" -> "aThuan BloxFruit" + avatar
     - Tự destroy bảng "KEY SYSTEM" nếu script gốc có (quét PlayerGui 60s)
 ]]
 
@@ -22,7 +22,7 @@ local CONFIG = {
 }
 
 -- Avatar aThuan (base64 PNG 64x64) - thay cho avatar Teddy
-local AVATAR_B64 = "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"
+local AVATAR_B64 = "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"
 
 local function notify(text, duration)
     pcall(function()
@@ -34,19 +34,117 @@ local function notify(text, duration)
     end)
 end
 
--- ============ GATE KEY UI (GALAXY THEME) ============
--- (Script gốc CHỈ load sau khi key hợp lệ, xem hàm loadSourceScript bên dưới)
--- (ScreenGui đã khai báo ở trên, phần này chỉ vẽ UI)
+-- ============ AVATAR ASSET (dùng chung cho gate + overlay) ============
+local avatarAssetId = nil
+local function b64decode(data)
+    local b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    data = data:gsub("[^" .. b64chars .. "=", "")
+    local result = {}
+    local buffer = 0
+    local bits = 0
+    for i = 1, #data do
+        local c = data:sub(i, i)
+        if c == "=" then break end
+        local pos = string.find(b64chars, c, 1, true) - 1
+        buffer = buffer * 64 + pos
+        bits = bits + 6
+        if bits >= 8 then
+            bits = bits - 8
+            local byte = math.floor(buffer / (2 ^ bits))
+            buffer = buffer % (2 ^ bits)
+            table.insert(result, string.char(byte))
+        end
+    end
+    return table.concat(result)
+end
+
+pcall(function()
+    if writefile and getcustomasset then
+        local pngBytes = b64decode(AVATAR_B64)
+        writefile("aThuanAvatar.png", pngBytes)
+        avatarAssetId = getcustomasset("aThuanAvatar.png")
+    end
+end)
+if not avatarAssetId then
+    avatarAssetId = "rbxassetid://18782762381"
+end
+
+-- ============ OVERLAY: ĐÈ "TEDDY HUB" -> "ATHUAN BLOXFRUIT" + AVATAR ============
+-- Chạy nền vĩnh viễn, tự quét mọi UI trong executor, đè chữ + avatar của script gốc
+local function applyOverlay(root)
+    -- Đè chữ "Teddy Hub" thành "aThuan BloxFruit"
+    pcall(function()
+        for _, obj in ipairs(root:GetDescendants()) do
+            if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+                local t = obj.Text or ""
+                if t ~= "" and string.find(string.lower(t), "teddy") then
+                    obj.Text = string.gsub(t, "[Tt][Ee][Dd][Dd][Yy]%s*[Hh][Uu][Bb]", "aThuan BloxFruit")
+                    if string.find(string.lower(obj.Text), "teddy") then
+                        obj.Text = string.gsub(obj.Text, "[Tt][Ee][Dd][Dd][Yy]", "aThuan")
+                    end
+                end
+            end
+        end
+    end)
+    -- Đè avatar/logo của script gốc bằng avatar aThuan
+    pcall(function()
+        for _, obj in ipairs(root:GetDescendants()) do
+            if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+                local n = string.lower(obj.Name or "")
+                if string.find(n, "teddy") or string.find(n, "logo") or string.find(n, "avatar") or string.find(n, "icon") then
+                    obj.Image = avatarAssetId
+                end
+            end
+        end
+    end)
+end
+
+local overlayTargets = {}
+local function getOverlayRoots()
+    local roots = {}
+    if gethui then
+        local ok, hu = pcall(gethui)
+        if ok and hu then table.insert(roots, hu) end
+    end
+    pcall(function()
+        local cg = game:GetService("CoreGui")
+        if cg then table.insert(roots, cg) end
+    end)
+    table.insert(roots, PlayerGui)
+    return roots
+end
+
+local function overlayTick()
+    for _, root in ipairs(getOverlayRoots()) do
+        applyOverlay(root)
+    end
+end
+
+-- Poll overlay mỗi 2s + listener UI mới (UI load sau vẫn bị đè)
+task.spawn(function()
+    while true do
+        overlayTick()
+        task.wait(2)
+    end
+end)
+task.spawn(function()
+    for _, root in ipairs(getOverlayRoots()) do
+        pcall(function()
+            root.DescendantAdded:Connect(function(desc)
+                task.wait(0.1)
+                applyOverlay(desc)
+            end)
+        end)
+    end
+end)
 
 -- ============ HỦY BẢNG KEY THỨ 2 CỦA SCRIPT GỐC ============
--- (Chạy SAU khi ScreenGui đã khai báo, guard mới hoạt động đúng)
 task.spawn(function()
     local patterns = { "KEY SYSTEM", "Key System", "LẤY LINK KEY", "KIỂM TRA KEY", "Teddy Hub", "TEDDY HUB" }
     local deadline = os.time() + 60
     while os.time() < deadline do
         for _, gui in ipairs(PlayerGui:GetChildren()) do
-            -- Bỏ qua chính gate của mình (tránh tự hủy bảng key)
-            if gui:IsA("ScreenGui") and gui ~= ScreenGui and gui.Name ~= "aThuanGate" then
+            if gui:IsA("ScreenGui") and gui.Name ~= "aThuanGate" then
                 for _, obj in ipairs(gui:GetDescendants()) do
                     if obj:IsA("TextLabel") or obj:IsA("TextButton") then
                         local t = obj.Text or ""
@@ -72,7 +170,6 @@ task.spawn(function()
 end)
 
 -- ============ GATE KEY UI (GALAXY THEME) ============
--- (Script gốc CHỈ load sau khi key hợp lệ, xem hàm loadSourceScript bên dưới)
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "aThuanGate"
 ScreenGui.ResetOnSpawn = false
@@ -219,7 +316,7 @@ AvatarFrame.Parent = Frame
 local Avatar = Instance.new("ImageLabel")
 Avatar.Size = UDim2.new(1, 0, 1, 0)
 Avatar.BackgroundTransparency = 1
-Avatar.Image = "rbxassetid://0"
+Avatar.Image = avatarAssetId
 Avatar.Parent = AvatarFrame
 
 local AvatarCorner = Instance.new("UICorner")
@@ -230,46 +327,6 @@ local AvatarStroke = Instance.new("UIStroke")
 AvatarStroke.Color = Color3.fromRGB(180, 120, 255)
 AvatarStroke.Thickness = 2
 AvatarStroke.Parent = Avatar
-
--- Render avatar: base64 -> writefile -> getcustomasset (hỗ trợ executor phổ biến)
--- Nếu executor không có writefile/getcustomasset thì fallback asset ID
-local avatarLoaded = false
--- Decode base64 thủ công (an toàn mọi executor)
-local function b64decode(data)
-    local b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-    data = data:gsub("[^" .. b64chars .. "=", "")
-    local result = {}
-    local buffer = 0
-    local bits = 0
-    for i = 1, #data do
-        local c = data:sub(i, i)
-        if c == "=" then break end
-        local pos = string.find(b64chars, c, 1, true) - 1
-        buffer = buffer * 64 + pos
-        bits = bits + 6
-        if bits >= 8 then
-            bits = bits - 8
-            local byte = math.floor(buffer / (2 ^ bits))
-            buffer = buffer % (2 ^ bits)
-            table.insert(result, string.char(byte))
-        end
-    end
-    return table.concat(result)
-end
-
-pcall(function()
-    if writefile and getcustomasset then
-        local pngBytes = b64decode(AVATAR_B64)
-        writefile("aThuanAvatar.png", pngBytes)
-        Avatar.Image = getcustomasset("aThuanAvatar.png")
-        avatarLoaded = true
-    end
-end)
-
-if not avatarLoaded then
-    -- Fallback: asset ID avatar (đổi thành ID thật của bạn khi có)
-    Avatar.Image = "rbxassetid://18782762381"
-end
 
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 44)
