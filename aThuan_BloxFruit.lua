@@ -40,7 +40,8 @@ task.spawn(function()
     local deadline = os.time() + 60
     while os.time() < deadline do
         for _, gui in ipairs(PlayerGui:GetChildren()) do
-            if gui:IsA("ScreenGui") then
+            -- Bỏ qua chính gate của mình (tránh tự hủy bảng key)
+            if gui:IsA("ScreenGui") and gui ~= ScreenGui and gui.Name ~= "aThuanGate" then
                 for _, obj in ipairs(gui:GetDescendants()) do
                     if obj:IsA("TextLabel") or obj:IsA("TextButton") then
                         local t = obj.Text or ""
