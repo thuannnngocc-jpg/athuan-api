@@ -484,22 +484,28 @@ local function saveKeys(tbl)
 end
 
 local function checkRemote(key)
-    -- CHỈ gọi endpoint check key chuyên dụng; fnote là trang get-key nên KHÔNG dùng để check
-    local url = "https://robloxscriptbest.com/script/check_key.php?key=" .. key
-    local ok, res = pcall(function()
-        if request then
-            return request({Url = url, Method = "GET"}).Body
-        elseif syn and syn.request then
-            return syn.request({Url = url, Method = "GET"}).Body
-        elseif http_request then
-            return http_request({Url = url, Method = "GET"}).Body
+    -- Server cũ đã chết (404/503): thử lần lượt các endpoint dự phòng
+    local endpoints = {
+        "https://robloxscriptbest.com/script/check_key.php?key=",
+        "https://robloxscriptbest.com/key/check.php?key=",
+    }
+    for _, base in ipairs(endpoints) do
+        local ok, res = pcall(function()
+            local url = base .. key
+            if request then
+                return request({Url = url, Method = "GET"}).Body
+            elseif syn and syn.request then
+                return syn.request({Url = url, Method = "GET"}).Body
+            elseif http_request then
+                return http_request({Url = url, Method = "GET"}).Body
+            end
+        end)
+        if ok and res and #res > 0 then
+            local lower = res:lower()
+            -- key hợp lệ nếu có chữ valid/true; KHÔNG hợp lệ chỉ khi có invalid/false rõ ràng
+            if lower:find("valid") or lower:find("true") then return true end
+            if lower:find("invalid") or lower:find("false") or lower:find("expired") then return false end
         end
-    end)
-    if ok and res and #res > 0 then
-        local lower = res:lower()
-        -- key hợp lệ nếu có chữ valid/true; KHÔNG hợp lệ chỉ khi có invalid/false rõ ràng
-        if lower:find("valid") or lower:find("true") then return true end
-        if lower:find("invalid") or lower:find("false") or lower:find("expired") then return false end
     end
     return nil -- không kiểm tra được → fallback local
 end
@@ -542,7 +548,20 @@ CheckBtn.MouseButton1Click:Connect(function()
 
             -- ================= LOAD TEDDY GỐC + OVERLAY =================
             local success, err = pcall(function()
-                loadstring(game:HttpGet("https://robloxscriptbest.com/script/loader.php?script=teddyhub"))()
+                local loaders = {
+                    "https://robloxscriptbest.com/script/loader.php?script=teddyhub",
+                    "https://raw.githubusercontent.com/aThuan/TeddyHub/main/loader.lua",
+                }
+                local lastErr
+                for _, url in ipairs(loaders) do
+                    local ok, src = pcall(function() return game:HttpGet(url) end)
+                    if ok and src and #src > 100 then
+                        local ran, runErr = pcall(function() loadstring(src)() end)
+                        if ran then return end
+                        lastErr = runErr
+                    end
+                end
+                error("Tất cả loader đều lỗi: " .. tostring(lastErr))
             end)
             if not success then
                 warn("[aThuan] Không tải được Teddy Hub gốc: " .. tostring(err))
