@@ -1,650 +1,725 @@
--- ============================================================
---  aThuan BloxFruit | Key Gate v18 (FIX: key đúng không phản hồi)
---  - Kiểm tra key 3 lớp: EMBEDDED -> keys.json local -> remote
---  - LUÔN có phản hồi trên UI cho mọi kết quả (đúng/sai/lỗi mạng)
---  - Trim ký tự trắng + xuống dòng (lỗi mobile TextBox \n)
---  - Galaxy UI + nút LẤY KEY + nút DISCORD
--- ============================================================
+--[[
+    aThuan BloxFruit - Key Gate v12 (TÍCH HỢP OVERLAY)
+    - Nền galaxy thiên hà sao rơi (particle)
+    - Check key qua keys.json trên GitHub
+    - Key đúng -> load script gốc (nokey) + TỰ ĐỘNG ĐÈ "Teddy Hub" -> "aThuan BloxFruit" + avatar
+    - Tự destroy bảng "KEY SYSTEM" nếu script gốc có (quét PlayerGui 60s)
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
 
 local CONFIG = {
-    DISCORD_URL    = "https://discord.gg/D4BPqVbrnm",
-    GETKEY_URL     = "https://fnote.net/notes/Anr60P",
-    KEYS_RAW_URL   = "https://raw.githubusercontent.com/athuan_redeem/main/keys.json",
-    REMOTE_CHECK   = "https://robloxscriptbest.com/script/check_key.php?key=",
-    TEDDY_LOADER   = "https://robloxscriptbest.com/script/loader.php?script=teddyhub",
-    AVATAR_ASSET   = "rbxassetid://94936326411749",
-    TITLE          = "aThuan BloxFruit",
-    VERSION        = "v18",
+    KeysUrl = "https://raw.githubusercontent.com/thuannnngocc-jpg/hotrokeotam/main/keys.json",
+    Source = "https://raw.githubusercontent.com/kazzzmo/Bloxfruitsnokey/refs/heads/main/teddyhubNew.lua",
+    GateTitle = "aThuan BloxFruit",
+    AccentColor = Color3.fromRGB(138, 43, 226),
+    GetKeyUrl = "https://fnote.net/notes/Anr60P",
+    DiscordUrl = "https://discord.gg/D4BPqVbrnm",
 }
 
--- Danh sách key nhúng sẵn (case-insensitive, trim trước khi so)
-local EMBEDDED_KEYS = {
-    "ATHUAN-2024-FREE",
-    "ATHUAN-VIP-001",
-    "TEDDYHUB-KEY-777",
-    "BLOXFRUIT-FREE-KEY",
-}
+-- Avatar aThuan (base64 PNG 64x64) - thay cho avatar Teddy
+local AVATAR_B64 = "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"
 
--- ============ SERVICE ============
-local Players       = game:GetService("Players")
-local TweenService  = game:GetService("TweenService")
-local UserInput     = game:GetService("UserInputService")
-local HttpService   = game:GetService("HttpService")
-local RunService    = game:GetService("RunService")
-
-local LocalPlayer = Players.LocalPlayer
-local PlayerGui   = LocalPlayer:WaitForChild("PlayerGui")
-
--- ============ HTTP HELPER ============
-local function httpRequest(opts)
-    if typeof(request) == "function" then
-        return request(opts)
-    elseif typeof(http_request) == "function" then
-        return http_request(opts)
-    elseif syn and typeof(syn.request) == "function" then
-        return syn.request(opts)
-    elseif fluxus and typeof(fluxus.request) == "function" then
-        return fluxus.request(opts)
-    end
-    return nil
+local function notify(text, duration)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "aThuan BloxFruit",
+            Text = text,
+            Duration = duration or 4,
+        })
+    end)
 end
 
-local function httpGet(url)
-    local ok, res = pcall(function()
-        if typeof(game) == "table" and game.HttpGet then
-            return game:HttpGet(url)
+-- ============ AVATAR ASSET (dùng chung cho gate + overlay) ============
+local avatarAssetId = nil
+local function b64decode(data)
+    local b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    data = data:gsub("[^" .. b64chars .. "=", "")
+    local result = {}
+    local buffer = 0
+    local bits = 0
+    for i = 1, #data do
+        local c = data:sub(i, i)
+        if c == "=" then break end
+        local pos = string.find(b64chars, c, 1, true) - 1
+        buffer = buffer * 64 + pos
+        bits = bits + 6
+        if bits >= 8 then
+            bits = bits - 8
+            local byte = math.floor(buffer / (2 ^ bits))
+            buffer = buffer % (2 ^ bits)
+            table.insert(result, string.char(byte))
         end
-    end)
-    if ok and typeof(res) == "string" and #res > 0 then return res end
-
-    local resp = httpRequest({Url = url, Method = "GET"})
-    if resp and typeof(resp.Body) == "string" then return resp.Body end
-    return nil
-end
-
-local function setClipboard(text)
-    local ok = pcall(function()
-        if setclipboard then setclipboard(text)
-        elseif toclipboard then toclipboard(text)
-        elseif Clipboard then Clipboard.set(text) end
-    end)
-    return ok
-end
-
--- ============ TRIM + SO KHỚP KEY ============
-local function trim(s)
-    if typeof(s) ~= "string" then return "" end
-    return (s:gsub("^%s+", ""):gsub("%s+$", ""):gsub("[\r\n]+", ""))
-end
-
-local function normKey(s)
-    return trim(s):lower():gsub("[%c%s]", "")
-end
-
--- ============ LOAD KEYS TỪ keys.json (hỗ trợ 3 shape) ============
-local function loadKeysFile()
-    local raw = nil
-
-    -- Ưu tiên file local
-    if isfile and writefile and typeof(readfile) == "function" then
-        local ok, content = pcall(function()
-            if isfile("keys.json") then return readfile("keys.json") end
-        end)
-        if ok and typeof(content) == "string" then raw = content end
     end
+    return table.concat(result)
+end
 
-    -- Fallback GitHub raw
-    if not raw then
-        raw = httpGet(CONFIG.KEYS_RAW_URL)
+pcall(function()
+    if writefile and getcustomasset then
+        local pngBytes = b64decode(AVATAR_B64)
+        writefile("aThuanAvatar.png", pngBytes)
+        avatarAssetId = getcustomasset("aThuanAvatar.png")
     end
+end)
+if not avatarAssetId then
+    avatarAssetId = "rbxassetid://18782762381"
+end
 
-    if not raw or #raw < 2 then return {} end
-
-    local okDecode, decoded = pcall(function() return HttpService:JSONDecode(raw) end)
-    if not okDecode or typeof(decoded) ~= "table" then
-        warn("[aThuan] keys.json parse fail, body=" .. tostring(raw):sub(1, 200))
-        return {}
-    end
-
-    local out = {}
-    if typeof(decoded) == "table" then
-        if decoded.keys and typeof(decoded.keys) == "table" then
-            for _, k in ipairs(decoded.keys) do
-                out[normKey(k)] = true
-            end
-        elseif #decoded > 0 then
-            for _, k in ipairs(decoded) do
-                out[normKey(k)] = true
-            end
-        else
-            for k, v in pairs(decoded) do
-                if v == true or v == 1 or typeof(v) == "string" then
-                    out[normKey(k)] = true
+-- ============ OVERLAY: ĐÈ "TEDDY HUB" -> "ATHUAN BLOXFRUIT" + AVATAR ============
+-- Chạy nền vĩnh viễn, tự quét mọi UI trong executor, đè chữ + avatar của script gốc
+local function applyOverlay(root)
+    -- Đè chữ "Teddy Hub" thành "aThuan BloxFruit"
+    pcall(function()
+        for _, obj in ipairs(root:GetDescendants()) do
+            if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+                local t = obj.Text or ""
+                if t ~= "" and string.find(string.lower(t), "teddy") then
+                    obj.Text = string.gsub(t, "[Tt][Ee][Dd][Dd][Yy]%s*[Hh][Uu][Bb]", "aThuan BloxFruit")
+                    if string.find(string.lower(obj.Text), "teddy") then
+                        obj.Text = string.gsub(obj.Text, "[Tt][Ee][Dd][Dd][Yy]", "aThuan")
+                    end
                 end
             end
         end
-    end
-    return out
+    end)
+    -- Đè avatar/logo của script gốc bằng avatar aThuan
+    pcall(function()
+        for _, obj in ipairs(root:GetDescendants()) do
+            if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+                local n = string.lower(obj.Name or "")
+                if string.find(n, "teddy") or string.find(n, "logo") or string.find(n, "avatar") or string.find(n, "icon") then
+                    obj.Image = avatarAssetId
+                end
+                -- Đè luôn mọi avatar roblox (rbxthumb) của script gốc
+                pcall(function()
+                    local img = tostring(obj.Image or "")
+                    if string.find(img, "rbxthumb", 1, true) or string.find(img, "rbxassetid://18782762381", 1, true) then
+                        obj.Image = avatarAssetId
+                    end
+                end)
+            end
+            -- Đè link Discord cũ của script gốc bằng link mới
+            if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+                pcall(function()
+                    local t = obj.Text or ""
+                    if string.find(t, "discord.gg/", 1, true) then
+                        obj.Text = string.gsub(t, "discord%.gg/[%w%-_]+", CONFIG.DiscordUrl)
+                    end
+                end)
+            end
+        end
+    end)
 end
 
--- ============ VALIDATE KEY (3 lớp) ============
-local function validateKey(inputKey)
-    local key = normKey(inputKey)
-    if key == "" then return false, "empty" end
-
-    -- Lớp 1: key nhúng
-    for _, k in ipairs(EMBEDDED_KEYS) do
-        if normKey(k) == key then return true, "embedded" end
+local overlayTargets = {}
+local function getOverlayRoots()
+    local roots = {}
+    if gethui then
+        local ok, hu = pcall(gethui)
+        if ok and hu then table.insert(roots, hu) end
     end
-
-    -- Lớp 2: keys.json local / GitHub
-    local keys = loadKeysFile()
-    if keys[key] then return true, "keys.json" end
-
-    -- Lớp 3: remote check
-    local body = httpGet(CONFIG.REMOTE_CHECK .. key)
-    if body then
-        local lower = body:lower()
-        if lower:find("valid") or lower:find("true") then
-            return true, "remote"
-        end
-        if lower:find("invalid") or lower:find("false") or lower:find("expired") then
-            return false, "remote_reject"
-        end
-    end
-
-    -- Server không trả kết quả rõ → KHÔNG kết luận là key sai
-    return nil, "unreachable"
+    pcall(function()
+        local cg = game:GetService("CoreGui")
+        if cg then table.insert(roots, cg) end
+    end)
+    table.insert(roots, PlayerGui)
+    return roots
 end
 
--- ============ GIAO DIỆN ============
+local function overlayTick()
+    for _, root in ipairs(getOverlayRoots()) do
+        applyOverlay(root)
+    end
+end
+
+-- Poll overlay mỗi 2s + listener UI mới (UI load sau vẫn bị đè)
+task.spawn(function()
+    while true do
+        overlayTick()
+        task.wait(2)
+    end
+end)
+task.spawn(function()
+    for _, root in ipairs(getOverlayRoots()) do
+        pcall(function()
+            root.DescendantAdded:Connect(function(desc)
+                task.wait(0.1)
+                applyOverlay(desc)
+            end)
+        end)
+    end
+end)
+
+-- ============ HỦY BẢNG KEY THỨ 2 CỦA SCRIPT GỐC ============
+task.spawn(function()
+    local patterns = { "KEY SYSTEM", "Key System", "LẤY LINK KEY", "KIỂM TRA KEY", "Teddy Hub", "TEDDY HUB" }
+    local deadline = os.time() + 60
+    while os.time() < deadline do
+        for _, gui in ipairs(PlayerGui:GetChildren()) do
+            if gui:IsA("ScreenGui") and gui.Name ~= "aThuanGate" then
+                for _, obj in ipairs(gui:GetDescendants()) do
+                    if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+                        local t = obj.Text or ""
+                        for _, pat in ipairs(patterns) do
+                            if string.find(t, pat, 1, true) then
+                                local root = obj
+                                for _ = 1, 6 do
+                                    if root.Parent and root.Parent ~= PlayerGui then
+                                        root = root.Parent
+                                    end
+                                end
+                                pcall(function() root:Destroy() end)
+                                notify("Đã tắt bảng key của script gốc", 3)
+                                return
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        task.wait(0.5)
+    end
+end)
+
+-- ============ GATE KEY UI (GALAXY THEME) ============
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "aThuanGate_" .. tostring(math.random(100000, 999999))
+ScreenGui.Name = "aThuanGate"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.Parent = (gethui and gethui()) or PlayerGui
+pcall(function() ScreenGui.Parent = PlayerGui end)
 
-local Main = Instance.new("Frame")
-Main.Name = "Main"
-Main.Size = UDim2.new(0, 400, 0, 480)
-Main.Position = UDim2.new(0.5, -200, 0.5, -240)
-Main.BackgroundColor3 = Color3.fromRGB(8, 5, 20)
-Main.BorderSizePixel = 0
-Main.ClipsDescendants = true
-Main.Parent = ScreenGui
+-- ===== Nền tối kiểu vũ trụ + nebula nhiều màu =====
+local BG = Instance.new("Frame")
+BG.Size = UDim2.new(1, 0, 1, 0)
+BG.BackgroundColor3 = Color3.fromRGB(5, 0, 15)
+BG.BorderSizePixel = 0
+BG.Parent = ScreenGui
 
-local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 16)
-MainCorner.Parent = Main
+local BgGradient = Instance.new("UIGradient")
+BgGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 0, 25)),
+    ColorSequenceKeypoint.new(0.35, Color3.fromRGB(30, 5, 70)),
+    ColorSequenceKeypoint.new(0.7, Color3.fromRGB(15, 0, 40)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(3, 0, 12)),
+})
+BgGradient.Rotation = 115
+BgGradient.Parent = BG
 
-local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(138, 43, 226)
-MainStroke.Thickness = 2
-MainStroke.Transparency = 0.2
-MainStroke.Parent = Main
-
--- Gradient nền
-local bgGrad = Instance.new("UIGradient")
-bgGrad.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0,   Color3.fromRGB(25, 10, 60)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 5, 35)),
-    ColorSequenceKeypoint.new(1,   Color3.fromRGB(5, 2, 12))
-}
-bgGrad.Rotation = 90
-bgGrad.Parent = Main
-
--- ============ GALAXY: sao + tinh vân ============
-local rng = Random.new()
-
-local function makeNebula(pos, size, color, transparency)
+-- Nebula tím/hồng/xanh mờ tạo chiều sâu galaxy
+local function makeNebula(size, pos, color, transparency)
     local n = Instance.new("Frame")
-    n.Name = "Nebula"
-    n.Size = size
+    n.Size = UDim2.new(0, size, 0, size)
     n.Position = pos
     n.BackgroundColor3 = color
     n.BackgroundTransparency = transparency
     n.BorderSizePixel = 0
-    n.Parent = Main
+    n.Parent = BG
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(1, 0)
     c.Parent = n
     local g = Instance.new("UIGradient")
-    g.Transparency = NumberSequence.new{
-        NumberSequenceKeypoint.new(0, 0.4),
-        NumberSequenceKeypoint.new(0.5, 0.75),
-        NumberSequenceKeypoint.new(1, 1)
-    }
+    g.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(0.5, 0.6),
+        NumberSequenceKeypoint.new(1, 1),
+    })
     g.Parent = n
     return n
 end
 
-makeNebula(UDim2.new(0.05, 0, 0.05, 0), UDim2.new(0, 180, 0, 180), Color3.fromRGB(138, 43, 226), 0.88)
-makeNebula(UDim2.new(0.6, 0, 0.55, 0), UDim2.new(0, 160, 0, 160), Color3.fromRGB(255, 105, 180), 0.90)
-makeNebula(UDim2.new(0.35, 0, 0.75, 0), UDim2.new(0, 200, 0, 200), Color3.fromRGB(30, 144, 255), 0.91)
+local nebula1 = makeNebula(500, UDim2.new(0.1, 0, 0.05, 0), Color3.fromRGB(120, 30, 200), 0.93)
+local nebula2 = makeNebula(450, UDim2.new(0.65, 0, 0.55, 0), Color3.fromRGB(200, 50, 150), 0.95)
+local nebula3 = makeNebula(380, UDim2.new(0.55, 0, 0.02, 0), Color3.fromRGB(40, 90, 220), 0.94)
+
+-- ===== HIỆU ỨNG GALAXY: NGÔI SAO RƠI (particle) =====
+local starFolder = Instance.new("Frame")
+starFolder.Size = UDim2.new(1, 0, 1, 0)
+starFolder.BackgroundTransparency = 1
+starFolder.Parent = BG
+
+local stars = {}
+local STAR_COUNT = 110
+
+math.randomseed(os.time())
 
 local STAR_COLORS = {
     Color3.fromRGB(255, 255, 255),
-    Color3.fromRGB(200, 160, 255),
-    Color3.fromRGB(100, 180, 255),
-    Color3.fromRGB(255, 230, 150),
-    Color3.fromRGB(255, 160, 200),
+    Color3.fromRGB(190, 160, 255),
+    Color3.fromRGB(140, 190, 255),
+    Color3.fromRGB(255, 210, 150),
+    Color3.fromRGB(255, 160, 220),
 }
 
-local stars = {}
-for i = 1, 90 do
-    local s = Instance.new("Frame")
-    s.Name = "Star"
-    local sz = rng:NextInteger(2, 4)
-    s.Size = UDim2.new(0, sz, 0, sz)
-    s.Position = UDim2.new(rng:NextNumber(), 0, rng:NextNumber(), 0)
-    s.BackgroundColor3 = STAR_COLORS[rng:NextInteger(1, #STAR_COLORS)]
-    s.BackgroundTransparency = rng:NextNumber(0.1, 0.6)
-    s.BorderSizePixel = 0
-    s.Parent = Main
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(1, 0)
-    c.Parent = s
+for i = 1, STAR_COUNT do
+    local star = Instance.new("Frame")
+    local size = math.random(1, 3)
+    star.Size = UDim2.new(0, size, 0, size)
+    star.Position = UDim2.new(math.random(), 0, math.random(), 0)
+    star.BackgroundColor3 = STAR_COLORS[math.random(1, #STAR_COLORS)]
+    star.BackgroundTransparency = math.random(10, 70) / 100
+    star.BorderSizePixel = 0
+    star.Parent = starFolder
+
+    local glow = Instance.new("UIStroke")
+    glow.Color = star.BackgroundColor3
+    glow.Thickness = 0.5
+    glow.Transparency = 0.5
+    glow.Parent = star
+
     table.insert(stars, {
-        frame = s,
-        speed = rng:NextNumber(0.0002, 0.0012),
-        sway  = rng:NextNumber(0.003, 0.012),
-        phase = rng:NextNumber(0, math.pi * 2),
-        twinkleSpeed = rng:NextNumber(1.5, 4),
-        baseTrans = s.BackgroundTransparency,
+        obj = star,
+        speed = math.random(15, 75) / 100,
+        drift = (math.random() - 0.5) * 0.0005,
+        twinklePhase = math.random() * math.pi * 2,
+        twinkleSpeed = math.random(2, 6),
     })
 end
 
--- Vòng quay sao
-local starConn = RunService.RenderStepped:Connect(function()
-    local t = tick()
-    for _, st in ipairs(stars) do
-        local p = st.frame.Position
-        local newY = p.Y.Offset - st.speed * 1000 * 0.016
-        if newY < -5 then newY = 490 end
-        local sway = math.sin(t * 0.8 + st.phase) * st.sway
-        st.frame.Position = UDim2.new(p.X.Scale + sway, 0, 0, newY)
-        st.frame.BackgroundTransparency = st.baseTrans + math.sin(t * st.twinkleSpeed + st.phase) * 0.25
+-- Vòng lặp animation: sao rơi nhẹ + trôi ngang + nhấp nháy
+local elapsed = 0
+local conn = RunService.RenderStepped:Connect(function(dt)
+    elapsed = elapsed + dt
+    for _, s in ipairs(stars) do
+        local pos = s.obj.Position
+        local newY = pos.Y.Scale + s.speed * dt
+        local newX = pos.X.Scale + s.drift
+        if newY > 1.02 then
+            newY = -0.02
+            newX = math.random()
+        end
+        if newX > 1.02 then newX = -0.02 end
+        if newX < -0.02 then newX = 1.02 end
+        s.obj.Position = UDim2.new(newX, 0, newY, 0)
+        -- Twinkle: nhấp nháy nhẹ như sao thật
+        local tw = 0.5 + 0.5 * math.sin(elapsed * s.twinkleSpeed + s.twinklePhase)
+        s.obj.BackgroundTransparency = 0.15 + 0.55 * tw
     end
 end)
 
--- ============ HEADER ============
-local Avatar = Instance.new("ImageLabel")
-Avatar.Name = "Avatar"
-Avatar.Size = UDim2.new(0, 60, 0, 60)
-Avatar.Position = UDim2.new(0, 16, 0, 16)
-Avatar.BackgroundColor3 = Color3.fromRGB(30, 15, 60)
-Avatar.Image = CONFIG.AVATAR_ASSET
-Avatar.Parent = Main
-local avCorner = Instance.new("UICorner")
-avCorner.CornerRadius = UDim.new(1, 0)
-avCorner.Parent = Avatar
-local avStroke = Instance.new("UIStroke")
-avStroke.Color = Color3.fromRGB(255, 215, 0)
-avStroke.Thickness = 2
-avStroke.Parent = Avatar
+-- Thiên hà xoay (3 dải sáng mờ xoay chậm)
+local galaxy1 = Instance.new("Frame")
+galaxy1.Size = UDim2.new(0, 600, 0, 600)
+galaxy1.Position = UDim2.new(0.5, -300, 0.5, -300)
+galaxy1.BackgroundColor3 = Color3.fromRGB(80, 20, 160)
+galaxy1.BackgroundTransparency = 0.92
+galaxy1.BorderSizePixel = 0
+galaxy1.Parent = BG
+local gc1 = Instance.new("UICorner")
+gc1.CornerRadius = UDim.new(1, 0)
+gc1.Parent = galaxy1
 
--- Fallback chữ ★ nếu ảnh không load
-local AvatarFallback = Instance.new("TextLabel")
-AvatarFallback.Name = "AvatarFallback"
-AvatarFallback.Size = UDim2.new(1, 0, 1, 0)
-AvatarFallback.BackgroundTransparency = 1
-AvatarFallback.Text = "★"
-AvatarFallback.TextColor3 = Color3.fromRGB(255, 215, 0)
-AvatarFallback.TextSize = 34
-AvatarFallback.Font = Enum.Font.GothamBold
-AvatarFallback.Visible = false
-AvatarFallback.Parent = Avatar
+local galaxy2 = Instance.new("Frame")
+galaxy2.Size = UDim2.new(0, 400, 0, 400)
+galaxy2.Position = UDim2.new(0.5, -200, 0.5, -200)
+galaxy2.BackgroundColor3 = Color3.fromRGB(40, 80, 200)
+galaxy2.BackgroundTransparency = 0.94
+galaxy2.BorderSizePixel = 0
+galaxy2.Parent = BG
+local gc2 = Instance.new("UICorner")
+gc2.CornerRadius = UDim.new(1, 0)
+gc2.Parent = galaxy2
+
+local galaxy3 = Instance.new("Frame")
+galaxy3.Size = UDim2.new(0, 300, 0, 300)
+galaxy3.Position = UDim2.new(0.5, -150, 0.5, -150)
+galaxy3.BackgroundColor3 = Color3.fromRGB(220, 60, 160)
+galaxy3.BackgroundTransparency = 0.95
+galaxy3.BorderSizePixel = 0
+galaxy3.Parent = BG
+local gc3 = Instance.new("UICorner")
+gc3.CornerRadius = UDim.new(1, 0)
+gc3.Parent = galaxy3
+
+task.spawn(function()
+    while galaxy1.Parent do
+        TweenService:Create(galaxy1, TweenInfo.new(20, Enum.EasingStyle.Linear), {
+            Rotation = 360
+        }):Play()
+        TweenService:Create(galaxy2, TweenInfo.new(30, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+            Rotation = -360
+        }):Play()
+        TweenService:Create(galaxy3, TweenInfo.new(25, Enum.EasingStyle.Linear), {
+            Rotation = 360
+        }):Play()
+        task.wait(20)
+    end
+end)
+
+-- ===== FRAME CHÍNH =====
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 400, 0, 340)
+Frame.Position = UDim2.new(0.5, -200, 0.5, -170)
+Frame.BackgroundColor3 = Color3.fromRGB(15, 10, 30)
+Frame.BorderSizePixel = 0
+Frame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 16)
+UICorner.Parent = Frame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = CONFIG.AccentColor
+UIStroke.Thickness = 2
+UIStroke.Parent = Frame
+
+local UIGradient = Instance.new("UIGradient")
+UIGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 10, 80)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(75, 0, 130)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 0, 50)),
+})
+UIGradient.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.1),
+    NumberSequenceKeypoint.new(1, 0.25),
+})
+UIGradient.Parent = Frame
+
+-- Avatar aThuan: overlay + fallback avatar hình sao nếu không có ảnh
+local AvatarFrame = Instance.new("Frame")
+AvatarFrame.Size = UDim2.new(0, 74, 0, 74)
+AvatarFrame.Position = UDim2.new(0.5, -37, 0, 12)
+AvatarFrame.BackgroundTransparency = 1
+AvatarFrame.Parent = Frame
+
+local Avatar = Instance.new("ImageLabel")
+Avatar.Size = UDim2.new(1, 0, 1, 0)
+Avatar.BackgroundTransparency = 1
+Avatar.Image = avatarAssetId
+Avatar.Parent = AvatarFrame
+
+-- Phát hiện avatar load lỗi -> fallback sang avatar sao tự vẽ
+local avatarFailed = false
+Avatar.MouseEnter:Connect(function() end) -- noop giữ property
+task.spawn(function()
+    task.wait(3)
+    if not avatarFailed and Avatar.IsLoaded == false then
+        avatarFailed = true
+        Avatar.Image = "rbxassetid://18782762381"
+    end
+end)
+
+-- Fallback đẹp: avatar sao galaxy tự vẽ bằng Frame (luôn hiện, không cần asset)
+local AvatarStar = Instance.new("Frame")
+AvatarStar.Size = UDim2.new(0, 58, 0, 58)
+AvatarStar.Position = UDim2.new(0.5, -29, 0.5, -29)
+AvatarStar.BackgroundColor3 = Color3.fromRGB(90, 40, 180)
+AvatarStar.BackgroundTransparency = 0.1
+AvatarStar.BorderSizePixel = 0
+AvatarStar.Visible = false
+AvatarStar.Parent = AvatarFrame
+local AvatarStarCorner = Instance.new("UICorner")
+AvatarStarCorner.CornerRadius = UDim.new(1, 0)
+AvatarStarCorner.Parent = AvatarStar
+local AvatarStarStroke = Instance.new("UIStroke")
+AvatarStarStroke.Color = Color3.fromRGB(255, 215, 0)
+AvatarStarStroke.Thickness = 2
+AvatarStarStroke.Parent = AvatarStar
+local AvatarStarText = Instance.new("TextLabel")
+AvatarStarText.Size = UDim2.new(1, 0, 1, 0)
+AvatarStarText.BackgroundTransparency = 1
+AvatarStarText.Text = "★"
+AvatarStarText.TextColor3 = Color3.fromRGB(255, 235, 150)
+AvatarStarText.Font = Enum.Font.GothamBold
+AvatarStarText.TextSize = 32
+AvatarStarText.Parent = AvatarStar
 
 task.spawn(function()
     task.wait(4)
-    if not Avatar.IsLoaded then AvatarFallback.Visible = true end
+    if not Avatar.IsLoaded then
+        AvatarStar.Visible = true
+    end
 end)
 
-local Title = Instance.new("TextLabel")
-Title.Name = "Title"
-Title.Size = UDim2.new(0, 240, 0, 32)
-Title.Position = UDim2.new(0, 88, 0, 18)
-Title.BackgroundTransparency = 1
-Title.Text = CONFIG.TITLE
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 22
-Title.Font = Enum.Font.GothamBold
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = Main
+local AvatarCorner = Instance.new("UICorner")
+AvatarCorner.CornerRadius = UDim.new(1, 0)
+AvatarCorner.Parent = Avatar
 
-local TitleGrad = Instance.new("UIGradient")
-TitleGrad.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 160, 255)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(138, 43, 226)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 105, 180))
-}
-TitleGrad.Parent = Title
+local AvatarStroke = Instance.new("UIStroke")
+AvatarStroke.Color = Color3.fromRGB(180, 120, 255)
+AvatarStroke.Thickness = 2
+AvatarStroke.Parent = Avatar
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 44)
+Title.Position = UDim2.new(0, 0, 0, 84)
+Title.BackgroundTransparency = 1
+Title.Text = CONFIG.GateTitle
+Title.TextColor3 = Color3.fromRGB(230, 220, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 26
+Title.Parent = Frame
+
+local TitleGradient = Instance.new("UIGradient")
+TitleGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 150, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 100, 255)),
+})
+TitleGradient.Parent = Title
 
 local Subtitle = Instance.new("TextLabel")
-Subtitle.Size = UDim2.new(0, 240, 0, 18)
-Subtitle.Position = UDim2.new(0, 88, 0, 50)
+Subtitle.Size = UDim2.new(1, 0, 0, 22)
+Subtitle.Position = UDim2.new(0, 0, 0, 128)
 Subtitle.BackgroundTransparency = 1
-Subtitle.Text = "Key System  •  " .. CONFIG.VERSION
+Subtitle.Text = "✦ Nhập key để tiếp tục ✦"
 Subtitle.TextColor3 = Color3.fromRGB(180, 160, 220)
-Subtitle.TextSize = 13
 Subtitle.Font = Enum.Font.Gotham
-Subtitle.TextXAlignment = Enum.TextXAlignment.Left
-Subtitle.Parent = Main
-
--- ============ KHUNG NHẬP KEY ============
-local KeyBoxFrame = Instance.new("Frame")
-KeyBoxFrame.Name = "KeyBoxFrame"
-KeyBoxFrame.Size = UDim2.new(0, 350, 0, 52)
-KeyBoxFrame.Position = UDim2.new(0.5, -175, 0, 110)
-KeyBoxFrame.BackgroundColor3 = Color3.fromRGB(20, 12, 45)
-KeyBoxFrame.BorderSizePixel = 0
-KeyBoxFrame.Parent = Main
-local kbCorner = Instance.new("UICorner")
-kbCorner.CornerRadius = UDim.new(0, 10)
-kbCorner.Parent = KeyBoxFrame
-local kbStroke = Instance.new("UIStroke")
-kbStroke.Color = Color3.fromRGB(100, 70, 180)
-kbStroke.Thickness = 1
-kbStroke.Transparency = 0.3
-kbStroke.Parent = KeyBoxFrame
+Subtitle.TextSize = 14
+Subtitle.Parent = Frame
 
 local KeyBox = Instance.new("TextBox")
-KeyBox.Name = "KeyBox"
-KeyBox.Size = UDim2.new(1, -24, 1, -12)
-KeyBox.Position = UDim2.new(0, 12, 0, 6)
-KeyBox.BackgroundTransparency = 1
-KeyBox.PlaceholderText = "  Nhập key tại đây..."
-KeyBox.PlaceholderColor3 = Color3.fromRGB(120, 100, 160)
+KeyBox.Size = UDim2.new(1, -60, 0, 42)
+KeyBox.Position = UDim2.new(0, 30, 0, 160)
+KeyBox.BackgroundColor3 = Color3.fromRGB(25, 15, 45)
 KeyBox.Text = ""
+KeyBox.PlaceholderText = "Nhập key của bạn..."
 KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-KeyBox.TextSize = 15
+KeyBox.PlaceholderColor3 = Color3.fromRGB(120, 100, 160)
 KeyBox.Font = Enum.Font.Gotham
-KeyBox.ClearTextOnFocus = false
-KeyBox.TextWrapped = true
-KeyBox.Parent = KeyBoxFrame
+KeyBox.TextSize = 15
+KeyBox.Parent = Frame
 
--- ============ NÚT KIỂM TRA KEY ============
-local function makeButton(text, posY, color, parent)
+local UICorner2 = Instance.new("UICorner")
+UICorner2.CornerRadius = UDim.new(0, 10)
+UICorner2.Parent = KeyBox
+
+local UIStroke2 = Instance.new("UIStroke")
+UIStroke2.Color = Color3.fromRGB(100, 60, 180)
+UIStroke2.Thickness = 1.5
+UIStroke2.Parent = KeyBox
+
+local CheckBtn = Instance.new("TextButton")
+CheckBtn.Size = UDim2.new(1, -60, 0, 42)
+CheckBtn.Position = UDim2.new(0, 30, 0, 212)
+CheckBtn.BackgroundColor3 = CONFIG.AccentColor
+CheckBtn.Text = "KIỂM TRA KEY"
+CheckBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CheckBtn.Font = Enum.Font.GothamBold
+CheckBtn.TextSize = 16
+CheckBtn.Parent = Frame
+
+local CheckGradient = Instance.new("UIGradient")
+CheckGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(160, 60, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 20, 200)),
+})
+CheckGradient.Parent = CheckBtn
+
+local UICorner3 = Instance.new("UICorner")
+UICorner3.CornerRadius = UDim.new(0, 10)
+UICorner3.Parent = CheckBtn
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, -40, 0, 22)
+Status.Position = UDim2.new(0, 20, 0, 264)
+Status.BackgroundTransparency = 1
+Status.Text = ""
+Status.TextColor3 = Color3.fromRGB(255, 120, 120)
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 13
+Status.Parent = Frame
+
+-- ===== HÀNG NÚT DƯỚI: LẤY KEY | DISCORD =====
+local BottomRow = Instance.new("Frame")
+BottomRow.Size = UDim2.new(1, -60, 0, 34)
+BottomRow.Position = UDim2.new(0, 30, 0, 290)
+BottomRow.BackgroundTransparency = 1
+BottomRow.Parent = Frame
+
+local function makeMiniBtn(text, accent)
     local btn = Instance.new("TextButton")
-    btn.Name = text
-    btn.Size = UDim2.new(0, 350, 0, 44)
-    btn.Position = UDim2.new(0.5, -175, 0, posY)
-    btn.BackgroundColor3 = color
+    btn.Size = UDim2.new(0.485, 0, 1, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 18, 55)
     btn.Text = text
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btn.TextSize = 15
+    btn.TextColor3 = accent
     btn.Font = Enum.Font.GothamBold
-    btn.AutoButtonColor = false
-    btn.BorderSizePixel = 0
-    btn.Parent = parent
+    btn.TextSize = 13
+    btn.Parent = BottomRow
     local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 10)
+    c.CornerRadius = UDim.new(0, 8)
     c.Parent = btn
-    local st = Instance.new("UIStroke")
-    st.Color = color
-    st.Thickness = 1
-    st.Transparency = 0.5
-    st.Parent = btn
+    local s = Instance.new("UIStroke")
+    s.Color = accent
+    s.Thickness = 1
+    s.Transparency = 0.4
+    s.Parent = btn
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(45, 28, 80)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(30, 18, 55)}):Play()
+    end)
     return btn
 end
 
-local CheckBtn  = makeButton("🔍  KIỂM TRA KEY", 180, Color3.fromRGB(138, 43, 226), Main)
-local GetKeyBtn = makeButton("🔑  LẤY KEY",       234, Color3.fromRGB(30, 90, 180), Main)
-local DiscordBtn= makeButton("💬  DISCORD",       288, Color3.fromRGB(88, 101, 242), Main)
+local GetKeyBtn = makeMiniBtn("🔑 LẤY KEY", Color3.fromRGB(255, 215, 0))
+local DiscordBtn = makeMiniBtn("💬 DISCORD", Color3.fromRGB(120, 170, 255))
+DiscordBtn.Position = UDim2.new(0.515, 0, 0, 0)
 
--- ============ LABEL TRẠNG THÁI (LUÔN HIỆN) ============
-local Status = Instance.new("TextLabel")
-Status.Name = "Status"
-Status.Size = UDim2.new(0, 350, 0, 46)
-Status.Position = UDim2.new(0.5, -175, 0, 348)
-Status.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-Status.BackgroundTransparency = 0.55
-Status.Text = "●  Chờ nhập key..."
-Status.TextColor3 = Color3.fromRGB(180, 160, 220)
-Status.TextSize = 13
-Status.Font = Enum.Font.Gotham
-Status.TextWrapped = true
-Status.Parent = Main
-local stCorner = Instance.new("UICorner")
-stCorner.CornerRadius = UDim.new(0, 8)
-stCorner.Parent = Status
-local stStroke = Instance.new("UIStroke")
-stStroke.Color = Color3.fromRGB(100, 70, 180)
-stStroke.Thickness = 1
-stStroke.Transparency = 0.5
-stStroke.Parent = Status
-
-local statusConn
-local function setStatus(text, color)
-    if statusConn then statusConn:Disconnect() statusConn = nil end
-    Status.Text = "●  " .. text
-    Status.TextColor3 = color
-    Status.Visible = true
+local function copyText(txt)
+    local ok = pcall(function()
+        if setclipboard then setclipboard(txt) end
+        if toclipboard then toclipboard(txt) end
+    end)
+    return ok
 end
 
-local function flashStatus(text, color)
-    setStatus(text, color)
-    statusConn = task.delay(6, function()
-        Status.Text = "●  Chờ nhập key..."
-        Status.TextColor3 = Color3.fromRGB(180, 160, 220)
-    end)
-end
-
--- ============ NÚT ĐÓNG / THU NHỏ ============
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Name = "CloseBtn"
-CloseBtn.Size = UDim2.new(0, 28, 0, 28)
-CloseBtn.Position = UDim2.new(1, -38, 0, 10)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 60)
-CloseBtn.Text = "✕"
-CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseBtn.TextSize = 14
-CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.BorderSizePixel = 0
-CloseBtn.Parent = Main
-local cbCorner = Instance.new("UICorner")
-cbCorner.CornerRadius = UDim.new(0, 8)
-cbCorner.Parent = CloseBtn
-
-local MinBtn = Instance.new("TextButton")
-MinBtn.Name = "MinBtn"
-MinBtn.Size = UDim2.new(0, 28, 0, 28)
-MinBtn.Position = UDim2.new(1, -74, 0, 10)
-MinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 90)
-MinBtn.Text = "—"
-MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-MinBtn.TextSize = 14
-MinBtn.Font = Enum.Font.GothamBold
-MinBtn.BorderSizePixel = 0
-MinBtn.Parent = Main
-local mbCorner = Instance.new("UICorner")
-mbCorner.CornerRadius = UDim.new(0, 8)
-mbCorner.Parent = MinBtn
-
-CloseBtn.MouseButton1Click:Connect(function()
-    starConn:Disconnect()
-    ScreenGui:Destroy()
-end)
-
-local minimized = false
-MinBtn.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    local target = minimized and UDim2.new(0, 400, 0, 40) or UDim2.new(0, 400, 0, 480)
-    TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = target}):Play()
-    for _, child in ipairs(Main:GetChildren()) do
-        if child ~= CloseBtn and child ~= MinBtn and child ~= MainCorner and child ~= MainStroke and child ~= bgGrad then
-            child.Visible = not minimized
-        end
-    end
-end)
-
--- Kéo thả
-do
-    local dragging, dragStart, startPos
-    Main.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = Main.Position
-        end
-    end)
-    UserInput.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - dragStart
-            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end
-    end)
-    UserInput.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
-    end)
-end
-
--- ============ LOGIC SAU KHI KEY ĐÚNG ============
-local function onKeyAccepted()
-    setStatus("✓  Key đúng! Đang tải Teddy Hub...", Color3.fromRGB(80, 255, 120))
-    task.spawn(function()
-        local loaded = false
-        local body = httpGet(CONFIG.TEDDY_LOADER)
-        if body and #body > 100 then
-            local ok, err = pcall(function() loadstring(body)() end)
-            if ok then
-                loaded = true
-            else
-                warn("[aThuan] Teddy loader exec fail: " .. tostring(err))
-            end
-        end
-
-        if loaded then
-            -- Overlay đè lên UI Teddy gốc
-            task.spawn(function()
-                local targetGui = (gethui and gethui()) or PlayerGui
-                local function patch()
-                    for _, d in ipairs(targetGui:GetDescendants()) do
-                        if d:IsA("TextLabel") or d:IsA("TextButton") then
-                            local txt = d.Text or ""
-                            if txt:find("Teddy Hub") then
-                                d.Text = txt:gsub("Teddy Hub", "aThuan BloxFruit")
-                            elseif txt:find("Teddy") then
-                                d.Text = txt:gsub("Teddy", "aThuan")
-                            end
-                            if txt:find("Nnmzr26KhY") then
-                                d.Text = txt:gsub("Nnmzr26KhY", "D4BPqVbrnm")
-                            end
-                        elseif (d:IsA("ImageLabel") or d:IsA("ImageButton"))
-                               and d.Name:lower():find("teddy") then
-                            d.Image = CONFIG.AVATAR_ASSET
-                        end
-                    end
-                end
-                patch()
-                targetGui.DescendantAdded:Connect(patch)
-            end)
-            setStatus("✓  Đã vào Teddy Hub (aThuan)", Color3.fromRGB(80, 255, 120))
-        else
-            setStatus("⚠  Lỗi tải Teddy Hub, kiểm tra mạng/console", Color3.fromRGB(255, 200, 60))
-        end
-    end)
-end
-
--- ============ NÚT KIỂM TRA KEY: LUÔN CÓ PHẢN HỒI ============
-local checking = false
-local function doCheck()
-    if checking then return end
-    local rawInput = KeyBox.Text
-    local key = normKey(rawInput)
-
-    if key == "" then
-        flashStatus("⚠  Chưa nhập key!", Color3.fromRGB(255, 200, 60))
-        return
-    end
-
-    checking = true
-    CheckBtn.Text = "⏳  Đang kiểm tra..."
-    setStatus("⏳  Đang kiểm tra key: " .. key:sub(1, 24), Color3.fromRGB(255, 220, 120))
-
-    task.spawn(function()
-        local ok, result, source = pcall(validateKey, rawInput)
-
-        checking = false
-        CheckBtn.Text = "🔍  KIỂM TRA KEY"
-
-        if not ok then
-            -- Lỗi trong hàm validate
-            warn("[aThuan] validateKey error: " .. tostring(result))
-            flashStatus("⚠  Lỗi kiểm tra: " .. tostring(result):sub(1, 60), Color3.fromRGB(255, 200, 60))
-            return
-        end
-
-        if result == true then
-            flashStatus("✓  Key hợp lệ (" .. tostring(source) .. ")", Color3.fromRGB(80, 255, 120))
-            task.wait(0.4)
-            onKeyAccepted()
-        elseif result == false then
-            flashStatus("✗  Key sai hoặc đã hết hạn!", Color3.fromRGB(255, 80, 80))
-        else
-            -- nil: server không trả kết quả rõ
-            flashStatus("⚠  Không kiểm tra được (server lỗi). Key local: không có trong keys.json", Color3.fromRGB(255, 200, 60))
-            warn("[aThuan] key '" .. key .. "' không có trong local list, remote không phản hồi rõ")
-        end
-    end)
-end
-
-CheckBtn.MouseButton1Click:Connect(doCheck)
-KeyBox.FocusLost:Connect(function(enterPressed)
-    if enterPressed then doCheck() end
-end)
-
--- Hover effect
-local function hover(btn, base)
-    btn.MouseEnter:Connect(function()
-        TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = base:Lerp(Color3.new(1,1,1), 0.2)}):Play()
-    end)
-    btn.MouseLeave:Connect(function()
-        TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = base}):Play()
-    end)
-end
-hover(CheckBtn, Color3.fromRGB(138, 43, 226))
-hover(GetKeyBtn, Color3.fromRGB(30, 90, 180))
-hover(DiscordBtn, Color3.fromRGB(88, 101, 242))
-
--- ============ NÚT LẤY KEY / DISCORD ============
 GetKeyBtn.MouseButton1Click:Connect(function()
-    local ok = setClipboard(CONFIG.GETKEY_URL)
-    if ok then
-        flashStatus("✓  Đã copy link get key!", Color3.fromRGB(80, 255, 120))
+    if copyText(CONFIG.GetKeyUrl) then
+        GetKeyBtn.Text = "✓ ĐÃ COPY LINK KEY"
+        notify("Đã copy link lấy key! Dán vào trình duyệt để lấy key", 4)
+        task.wait(2)
+        GetKeyBtn.Text = "🔑 LẤY KEY"
     else
-        flashStatus("⚠  Không copy được, link: " .. CONFIG.GETKEY_URL, Color3.fromRGB(255, 200, 60))
+        notify("Link lấy key: " .. CONFIG.GetKeyUrl, 8)
     end
 end)
 
 DiscordBtn.MouseButton1Click:Connect(function()
-    local ok = setClipboard(CONFIG.DISCORD_URL)
-    if ok then
-        flashStatus("✓  Đã copy link Discord!", Color3.fromRGB(80, 255, 120))
+    if copyText(CONFIG.DiscordUrl) then
+        DiscordBtn.Text = "✓ ĐÃ COPY DISCORD"
+        notify("Đã copy link Discord mới!", 4)
+        task.wait(2)
+        DiscordBtn.Text = "💬 DISCORD"
     else
-        flashStatus("⚠  Không copy được, link: " .. CONFIG.DISCORD_URL, Color3.fromRGB(255, 200, 60))
+        notify("Discord: " .. CONFIG.DiscordUrl, 8)
     end
 end)
 
--- ============ AUTO RE-ENTER KEY ĐÃ LƯU ============
-if isfile and readfile and isfile("athuan_key.txt") then
-    local saved = readfile("athuan_key.txt")
-    if typeof(saved) == "string" and #saved > 0 then
-        KeyBox.Text = saved
+-- Hiệu ứng hover cho nút
+CheckBtn.MouseEnter:Connect(function()
+    TweenService:Create(CheckBtn, TweenInfo.new(0.15), {Size = UDim2.new(1, -55, 0, 45)}):Play()
+end)
+CheckBtn.MouseLeave:Connect(function()
+    TweenService:Create(CheckBtn, TweenInfo.new(0.15), {Size = UDim2.new(1, -60, 0, 42)}):Play()
+end)
+
+-- Hiệu ứng rung frame khi key sai
+local function shakeFrame()
+    local origPos = Frame.Position
+    for i = 1, 6 do
+        Frame.Position = origPos + UDim2.new(0, (i % 2 == 0) and 8 or -8, 0, 0)
+        task.wait(0.04)
     end
+    Frame.Position = origPos
 end
 
--- Lưu key khi nhập đúng
-local origDoCheck = doCheck
-doCheck = function()
-    if KeyBox.Text ~= "" and writefile then
-        pcall(writefile, "athuan_key.txt", KeyBox.Text)
+local checking = false
+CheckBtn.MouseButton1Click:Connect(function()
+    if checking then return end
+    local key = KeyBox.Text or ""
+    -- Trim khoảng trắng / xuống dòng / tab ở 2 đầu + bỏ dấu ngoặc kép
+    key = (key:gsub("^[%s\"']+")):gsub("[%s\"']+$", "")
+    if key == "" then
+        Status.Text = "Vui lòng nhập key!"
+        Status.TextColor3 = Color3.fromRGB(255, 120, 120)
+        shakeFrame()
+        return
     end
-    origDoCheck()
-end
-CheckBtn.MouseButton1Click:Connect(doCheck)
+    checking = true
+    CheckBtn.Text = "Đang kiểm tra..."
+    Status.Text = ""
 
-print("[aThuan] " .. CONFIG.TITLE .. " " .. CONFIG.VERSION .. " loaded. Keys nhúng: " .. #EMBEDDED_KEYS)
+    local ok, result = pcall(function()
+        return game:HttpGet(CONFIG.KeysUrl)
+    end)
+
+    if not ok then
+        Status.Text = "⚠ Lỗi kết nối server, thử lại!"
+        Status.TextColor3 = Color3.fromRGB(255, 200, 80)
+        checking = false
+        CheckBtn.Text = "KIỂM TRA KEY"
+        return
+    end
+
+    local success, keys = pcall(function()
+        return HttpService:JSONDecode(result)
+    end)
+
+    -- Hỗ trợ 2 shape: {"keys":[...]} hoặc ["..."] hoặc {"KEY":true}
+    local keyList = {}
+    local hasList = false
+    if success and keys then
+        if type(keys) == "table" then
+            if type(keys.keys) == "table" then
+                hasList = true
+                for _, k in ipairs(keys.keys) do
+                    if type(k) == "string" then table.insert(keyList, k) end
+                end
+            elseif type(keys.valid_keys) == "table" then
+                hasList = true
+                for _, k in ipairs(keys.valid_keys) do
+                    if type(k) == "string" then table.insert(keyList, k) end
+                end
+            elseif #keys > 0 and type(keys[1]) == "string" then
+                hasList = true
+                for _, k in ipairs(keys) do table.insert(keyList, k) end
+            else
+                -- shape {"KEY": true/false}
+                for k, v in pairs(keys) do
+                    if type(k) == "string" and v then table.insert(keyList, k) end
+                end
+                hasList = #keyList > 0
+            end
+        end
+    end
+
+    -- So khớp: trim từng key trong list + so case-insensitive để tránh lệch hoa/thường
+    local valid = false
+    if hasList then
+        local lowerKey = string.lower(key)
+        for _, k in ipairs(keyList) do
+            local kk = (k:gsub("^[%s\"']+")):gsub("[%s\"']+$", "")
+            if kk == key or string.lower(kk) == lowerKey then
+                valid = true
+                break
+            end
+        end
+    end
+
+    if not hasList then
+        warn("[aThuan] keys.json fetch/parse fail: ok=" .. tostring(ok) .. " success=" .. tostring(success) .. " body=" .. tostring(result):sub(1, 200))
+        Status.Text = "⚠ Không kiểm tra được key (server lỗi), thử lại!"
+        Status.TextColor3 = Color3.fromRGB(255, 200, 80)
+        checking = false
+        CheckBtn.Text = "KIỂM TRA KEY"
+        return
+    end
+
+    if valid then
+        Status.Text = "Key hợp lệ! Đang vào script..."
+        Status.TextColor3 = Color3.fromRGB(120, 255, 120)
+        CheckBtn.Text = "THÀNH CÔNG ✓"
+        notify("Key hợp lệ! Chúc bạn chơi game vui vẻ", 5)
+        task.wait(1)
+        if conn then conn:Disconnect() end
+        ScreenGui:Destroy()
+
+        -- Load script gốc (nokey) sau khi qua gate
+        task.spawn(function()
+            local okLoad, err = pcall(function()
+                local src = game:HttpGet(CONFIG.Source)
+                local f, lerr = loadstring(src)
+                if not f then error("loadstring fail: " .. tostring(lerr)) end
+                f()
+            end)
+            if not okLoad then
+                warn("[aThuan] Lỗi load script gốc: " .. tostring(err))
+            end
+        end)
+    else
+        Status.Text = "Key sai hoặc hết hạn!"
+        Status.TextColor3 = Color3.fromRGB(255, 120, 120)
+        CheckBtn.Text = "KIỂM TRA KEY"
+        checking = false
+        shakeFrame()
+    end
+end)
+
+notify("aThuan BloxFruit đã sẵn sàng! Nhập key để vào script", 5)
