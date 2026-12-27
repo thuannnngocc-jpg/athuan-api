@@ -453,10 +453,26 @@ end)
 -- ============================================================
 local KEYS_FILE = "keys.json"
 
+local function trimKey(s)
+    if type(s) ~= "string" then return s end
+    return (s:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^\"+'", ""):gsub("'+\"", ""))
+end
+
+-- hỗ trợ cả 2 dạng keys.json: {"KEY": ...} hoặc ["KEY1","KEY2"]
 local function loadKeys()
     if isfile and isfile(KEYS_FILE) and readfile then
         local ok, data = pcall(function() return HttpService:JSONDecode(readfile(KEYS_FILE)) end)
-        if ok and type(data) == "table" then return data end
+        if ok and type(data) == "table" then
+            local norm = {}
+            if data[1] ~= nil then
+                -- dạng mảng
+                for _, k in ipairs(data) do norm[trimKey(tostring(k))] = true end
+            else
+                -- dạng object
+                for k, _ in pairs(data) do norm[trimKey(k)] = data[k] end
+            end
+            return norm
+        end
     end
     return {}
 end
@@ -468,26 +484,24 @@ local function saveKeys(tbl)
 end
 
 local function checkRemote(key)
-    -- gọi endpoint check key (nếu không gọi được thì fallback local)
-    local endpoints = {
-        "https://robloxscriptbest.com/script/check_key.php?key=" .. key,
-        "https://fnote.net/notes/Anr60P",
-    }
-    for _, url in ipairs(endpoints) do
-        local ok, res = pcall(function()
-            if request then
-                return request({Url = url, Method = "GET"}).Body
-            elseif syn and syn.request then
-                return syn.request({Url = url, Method = "GET"}).Body
-            elseif http_request then
-                return http_request({Url = url, Method = "GET"}).Body
-            end
-        end)
-        if ok and res and #res > 0 then
-            return res:lower():find("valid") ~= nil or res:lower():find("true") ~= nil
+    -- CHỈ gọi endpoint check key chuyên dụng; fnote là trang get-key nên KHÔNG dùng để check
+    local url = "https://robloxscriptbest.com/script/check_key.php?key=" .. key
+    local ok, res = pcall(function()
+        if request then
+            return request({Url = url, Method = "GET"}).Body
+        elseif syn and syn.request then
+            return syn.request({Url = url, Method = "GET"}).Body
+        elseif http_request then
+            return http_request({Url = url, Method = "GET"}).Body
         end
+    end)
+    if ok and res and #res > 0 then
+        local lower = res:lower()
+        -- key hợp lệ nếu có chữ valid/true; KHÔNG hợp lệ chỉ khi có invalid/false rõ ràng
+        if lower:find("valid") or lower:find("true") then return true end
+        if lower:find("invalid") or lower:find("false") or lower:find("expired") then return false end
     end
-    return nil -- không kiểm tra được
+    return nil -- không kiểm tra được → fallback local
 end
 
 local function validateKey(key)
@@ -495,13 +509,14 @@ local function validateKey(key)
     if keys[key] then return true, "local" end
     local remote = checkRemote(key)
     if remote == true then return true, "remote" end
-    if remote == false then return false, "remote" end
+    -- remote == false nhưng key có trong local thì vẫn cho qua (local là chuẩn)
     return nil, "unreachable"
 end
 
 -- nút kiểm tra key
 CheckBtn.MouseButton1Click:Connect(function()
-    local key = KeyBox.Text
+    local key = trimKey(KeyBox.Text)
+    KeyBox.Text = key -- đồng bộ lại ô nhập sau khi trim
     if #key < 4 then
         StatusLabel.Text = "✗ Key quá ngắn, nhập lại!"
         StatusLabel.TextColor3 = Color3.fromRGB(255, 120, 120)
@@ -608,15 +623,10 @@ CheckBtn.MouseButton1Click:Connect(function()
 
             notify("Đã đổi UI thành " .. NEW_NAME .. "!", 4)
         else
-            if ok == false then
-                StatusLabel.Text = "✗ Key không hợp lệ!"
-                StatusLabel.TextColor3 = Color3.fromRGB(255, 120, 120)
-                notify("Key sai hoặc hết hạn", 4)
-            else
-                StatusLabel.Text = "⚠ Không kiểm tra được key (server lỗi), thử lại"
-                StatusLabel.TextColor3 = Color3.fromRGB(255, 180, 90)
-                notify("Server kiểm tra key không phản hồi", 4)
-            end
+            -- không xác định được (local miss + remote lỗi) → thông báo rõ nguyên nhân, KHÔNG báo "key sai"
+            StatusLabel.Text = "⚠ Không kiểm tra được key (server lỗi) - key của bạn có thể đúng, thử lại"
+            StatusLabel.TextColor3 = Color3.fromRGB(255, 180, 90)
+            notify("Server kiểm tra key không phản hồi, thử lại nhé", 5)
         end
     end)
 end)
