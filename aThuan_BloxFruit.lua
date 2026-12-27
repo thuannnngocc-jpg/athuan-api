@@ -739,92 +739,93 @@ do
     end
 end
 
--- ============ RECOLOR MENU SCRIPT GỐC SAU KHI LOAD ============
--- Quét UI trong gethui/CoreGui/PlayerGui, mọi màu tím/xanh dương (hue 0.50-0.83) của script gốc
--- được đè thành THEME.Accent / THEME.Bg. Chạy nền vĩnh viễn mỗi 3s.
+-- ============ MÀU + SAO BĂNG TRONG MENU SCRIPT GỐC (KHÔNG ĐỤNG CÔNG TẮC) ============
+-- Chỉ xử lý GUI mới xuất hiện sau khi nhập key (menu script gốc), không đụng UI của game.
+-- Công tắc / ô tick (khung nhỏ) giữ nguyên màu; mỗi object chỉ tô 1 lần.
 do
-    local function isPurple(c)
-        local h, s, v = c:ToHSV()
-        return s > 0.15 and h >= 0.50 and h <= 0.83
-    end
+    local hubGuis = {}
 
-    local function recolor(root)
-        for _, obj in ipairs(root:GetDescendants()) do
+    local function listScreenGuis()
+        local found = {}
+        for _, root in ipairs(getOverlayRoots()) do
             pcall(function()
-                if obj:IsA("TextLabel") or obj:IsA("TextButton") then
-                    if isPurple(obj.TextColor3) then obj.TextColor3 = THEME.Text end
-                end
-                if obj:IsA("Frame") or obj:IsA("ImageLabel") or obj:IsA("ScrollingFrame") then
-                    if isPurple(obj.BackgroundColor3) then obj.BackgroundColor3 = THEME.Bg end
-                end
-                if obj:IsA("UIStroke") then
-                    if isPurple(obj.Color) then obj.Color = THEME.Accent end
-                end
-                if obj:IsA("UIGradient") then
-                    local pts = obj.Color.Keypoints
-                    local changed = false
-                    for i, kp in ipairs(pts) do
-                        if isPurple(kp.Value) then
-                            pts[i] = ColorSequenceKeypoint.new(kp.Time, THEME.Accent)
-                            changed = true
-                        end
-                    end
-                    if changed then obj.Color = ColorSequence.new(pts) end
+                for _, obj in ipairs(root:GetDescendants()) do
+                    if obj:IsA("ScreenGui") then found[obj] = true end
                 end
             end)
         end
+        return found
     end
 
-    task.spawn(function()
-        task.wait(8) -- chờ menu script gốc load xong
-        -- 15s đầu quét dồn dập 0.5s/lần để bắt menu vừa load, sau đó 6s/lần đủ đè
-        for _ = 1, 30 do
-            for _, root in ipairs(getOverlayRoots()) do
-                pcall(function() recolor(root) end)
-            end
-            task.wait(0.5)
-        end
-        while true do
-            for _, root in ipairs(getOverlayRoots()) do
-                pcall(function() recolor(root) end)
-            end
-            task.wait(6)
-        end
-    end)
-end
-
--- ============ SAO BĂNG TRONG MENU SCRIPT GỐC ============
--- Sau khi qua gate, tìm UI menu của script gốc (gethui/CoreGui/PlayerGui),
--- chèn 1 lớp frame sao băng nằm trên nền nhưng dưới chữ/nút của menu đó.
-do
-    -- UI của gate/star system mình tự tạo -> bỏ qua, không chèn vào
-    local function isOwnGui(inst)
-        if inst == ScreenGui then return true end
-        local p = inst
-        while p do
-            if p.Name == "aThuanGate" or p.Name == "aThuanStarLayer" then return true end
-            p = p.Parent
-        end
-        return false
+    local function isPurple(c)
+        local h, s = c:ToHSV()
+        return s > 0.15 and h >= 0.50 and h <= 0.83
     end
 
-    -- Tìm frame "bảng menu" lớn nhất đang hiển thị trong root (không phải UI của mình)
-    local function findMenuFrame(root)
+    local done = {}
+    local function paint(obj)
+        local box = obj
+        while box and not box:IsA("GuiObject") do box = box.Parent end
+        if not box or box.AbsoluteSize.X == 0 then return end -- chưa hiển thị, để lượt sau
+        done[obj] = true
+
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+            if isPurple(obj.TextColor3) then obj.TextColor3 = THEME.Text end
+        end
+
+        -- khung nhỏ = công tắc / ô tick -> giữ màu gốc để còn thấy đang bật hay tắt
+        local size = box.AbsoluteSize
+        if size.X <= 80 and size.Y <= 45 then return end
+
+        if obj:IsA("Frame") or obj:IsA("ImageLabel") or obj:IsA("ScrollingFrame") then
+            if isPurple(obj.BackgroundColor3) then obj.BackgroundColor3 = THEME.Bg end
+        elseif obj:IsA("UIStroke") then
+            if isPurple(obj.Color) then obj.Color = THEME.Accent end
+        elseif obj:IsA("UIGradient") then
+            local pts = obj.Color.Keypoints
+            local changed = false
+            for i, kp in ipairs(pts) do
+                if isPurple(kp.Value) then
+                    pts[i] = ColorSequenceKeypoint.new(kp.Time, THEME.Accent)
+                    changed = true
+                end
+            end
+            if changed then obj.Color = ColorSequence.new(pts) end
+        end
+    end
+
+    -- Bảng menu = khung lớn nhất của script gốc, không có layout tự xếp (tránh sao đẩy nút)
+    local function findPanel()
         local best, bestArea = nil, 0
-        for _, obj in ipairs(root:GetChildren()) do
-            if obj:IsA("ScreenGui") and obj.Enabled and not isOwnGui(obj) then
-                for _, d in ipairs(obj:GetDescendants()) do
-                    if (d:IsA("Frame") or d:IsA("ScrollingFrame")) and d.Visible
-                        and d.BackgroundTransparency < 0.6 then
-                        local a = d.AbsoluteSize.X * d.AbsoluteSize.Y
-                        if a > bestArea then
-                            best, bestArea = d, a
+        for gui in pairs(hubGuis) do
+            if gui.Parent and gui.Enabled then
+                for _, d in ipairs(gui:GetDescendants()) do
+                    if d:IsA("Frame") and d.Visible and d.BackgroundTransparency < 0.6
+                        and not d:FindFirstChildWhichIsA("UIGridStyleLayout") then
+                        local s = d.AbsoluteSize
+                        if s.X >= 200 and s.Y >= 120 and s.X * s.Y > bestArea then
+                            best, bestArea = d, s.X * s.Y
                         end
                     end
                 end
             end
         end
         return best
+    end
+
+    -- Lớp riêng chứa sao, để không phải đổi gì trên khung của menu
+    local function getStarLayer(panel)
+        local layer = panel:FindFirstChild("aThuanStarLayer")
+        if not layer then
+            layer = Instance.new("Frame")
+            layer.Name = "aThuanStarLayer"
+            layer.Size = UDim2.new(1, 0, 1, 0)
+            layer.BackgroundTransparency = 1
+            layer.ClipsDescendants = true
+            layer.ZIndex = 2
+            layer.Parent = panel
+        end
+        return layer
     end
 
     local function spawnStarIn(panel)
@@ -892,24 +893,40 @@ do
         tween:Play()
     end
 
-    -- Cache panel menu: chỉ quét findMenuFrame 1 lần mỗi 5s thay vì mỗi lần spawn
-    -- (GetDescendants toàn bộ UI liên tục gây lag + chiếm main thread -> nút trễ)
-    local cachedPanel = nil
     task.spawn(function()
-        task.wait(9) -- chờ menu script gốc load xong (sau recolor 8s)
+        while not keyPassed do task.wait(0.1) end
+        local before = listScreenGuis() -- GUI có sẵn của game, ghi lại trước khi menu hiện
+        local started = os.time()
         while true do
-            pcall(function()
-                if not cachedPanel or not cachedPanel.Parent then
-                    for _, root in ipairs(getOverlayRoots()) do
-                        local panel = findMenuFrame(root)
-                        if panel then cachedPanel = panel break end
+            local age = os.time() - started
+            if age <= 60 then
+                for gui in pairs(listScreenGuis()) do
+                    if not before[gui] then hubGuis[gui] = true end
+                end
+            end
+            if age >= 5 then -- chờ hiệu ứng mở menu chạy xong rồi mới tô
+                for gui in pairs(hubGuis) do
+                    for _, obj in ipairs(gui:GetDescendants()) do
+                        if not done[obj] and not obj:FindFirstAncestor("aThuanStarLayer") then
+                            pcall(paint, obj)
+                        end
                     end
                 end
-                if cachedPanel and math.random() < 0.5 then
-                    cachedPanel.ClipsDescendants = true
-                    spawnStarIn(cachedPanel)
-                end
-            end)
+            end
+            task.wait(1)
+        end
+    end)
+
+    task.spawn(function()
+        local panel, nextSearch = nil, 0
+        while true do
+            if os.time() >= nextSearch then
+                nextSearch = os.time() + 5
+                pcall(function() panel = findPanel() or panel end)
+            end
+            if panel and panel.Parent and math.random() < 0.5 then
+                pcall(function() spawnStarIn(getStarLayer(panel)) end)
+            end
             task.wait(math.random(40, 120) / 100)
         end
     end)
