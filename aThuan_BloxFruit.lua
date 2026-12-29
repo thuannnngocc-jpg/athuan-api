@@ -19,13 +19,20 @@ local CONFIG = {
     KeyApi = "https://athuangate-t3k9.web.zaka.live/api/collections/hub_keys/records",
     Source = "https://raw.githubusercontent.com/kazzzmo/Bloxfruitsnokey/refs/heads/main/teddyhubNew.lua",
     GateTitle = "aThuan BloxFruit",
-    AccentColor = Color3.fromRGB(138, 43, 226),
+    AccentColor = Color3.fromRGB(176, 72, 255),
     GetKeyUrl = "https://fnote.net/notes/Anr60P",
     DiscordUrl = "https://discord.gg/D4BPqVbrnm",
 }
 
--- Avatar aThuan (base64 PNG 64x64) - thay cho avatar Teddy
-local AVATAR_B64 = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAbFklEQVR42q2bSYyl13Xff+fc+31vqLGrR/YgiqIokRIjWtZg0bYs2RFiwzEcJHGCOEGQ2Issvck+EeJskl1W2RkJbMQBkkU8xIEd24lkw7bkgdZEyqRINtkku6qra37TN9xzsrjfe/WqJ5JGCii87nrTHc495///n/+VZ7/8qw4OZmAO7ogI7g4A0j0Cgp7+HZDu0e95nbsjCCD5swAXFu91ATPL/w4BwbsPOf1xye8Pbvkpd5D8qTr/ZvP8LwG6Mbs76iCSXyOan1bP73UcF0NMEFFiEAUz3OdPn53c/INYmra43/OX+SLI0oosppLHZ/PXdJMLmv9gIb9GrFsyuomwWCydT7qbxGLOp6u1eJyPYz4UMT87ocWg8+bEpSEuJiBLkwn37Mz8zctr4Pc86vKiqeTdwxEJOdjyMi7eJAiCIth8iZe+TBe77F3UiOSNUZbGsZinnNk0vy+0TjfVHaI6mBtOtwMiiHMm1Je/4f4D0O1GniN+T/SkxWJK3ijNzwUURzBdjCqvTBfqLgIC6svrLosjhoIJqM2P3PJQ/f7I9aWl8LyoqkKc7796/kC5J1oeFAAPjv8HR1qw0ydcBBenMqE1pacJVQPXB3xr/n9SkO75fEwcSd0i3Hc83/9PxLsPFUHdlibx6Kmffvf8vJ0mofmx9G4HpTtdTqIy5UPFAVuh4bvVBrNUEDCSO44gOj85no+KKKKOudKmQEFLECf5PXnqnoi9P4Lv2SR3MM854HQb5yFm77py7o4CPYGeOgGo3KmS5cPkjqSABQXya9sEP7b6Ov/yA3/MxcEBv7nzNP/u1hepJaCSE5+4kFOFozgmytgK1mXK+bJh1BZM2khJQny+sO/zp6tSiyT41/lRdwpxViRxiYZVhD0R9jVSJaMW69ZTF+E/oOEfnftLPlDuUtWJLxXf4L/qs3zHrtOXabdMXfIVp7bAwBv++YUX+Inzr3Oh17BdD/gPb3ySPz2+RpQG97/GFJYSVVzkyi5TPzRsfDkROSpGIbDixjlp2NRETIGmC+VEToDiuRI4zkQL/uzwCjfad2gNvn5ynXdsnSBgUiwyqbhROVzSY/7NE1/l8xdv5hG3icthyi9eepN/Mf0nvN2sEySBBNzfbxDkOUd5r8luKU2ptxQ4PXeGUtO3hmHMUXGcnIkUBClwc5I6buAYCeFXquf5g3c2aKcnvHHteSahR1AneUA8AQ3mypqP+fcf+m0+c+E2deojGCE5bYpcK3b5kZXX+OWD7ydq25W6958QBYhKh9S6anBv8ljeeRdywnRHBQbeMvBEEAgqrImx2cKJRab4Ej4JQImQmPiAlyfn8COnuVAQvIEgqAqIUogybpxfuPgXfObcGzTNCoU0i3GpKh6Eq+WIqAmxhGk4i17fbeJzvOPzHOAZbswrpSyDhXlWdkHMcUkIEEisScOGJAaaCK6UQVkLMEiJIBHRAnHQ0QlpPIXpmLI1ZHQI9Rh98esdLlYIASkC036Pv3Njm5+78Cc0qSAwA0I3rpR/RSi8zfvu1mGH9zBxPwVH2qHF+H7C5fSwZNAQ1ViVho1CiSGXsGFUhq3TbxLtyS714QnMpkQ3VAKIYMlR7VF2yMgQpEnYrCHtH7MS3+TwinChP8M14MkR8YzjzUASlQcMfQBUf7844CEZwDs0Jd3xyuGVMUMGTcK+R/pm0LRs4kSEkpZiNKXemeHTiogisY/ECKIknBALQjd4t4S64gk8GP3Y49dvf5S/OrzEP3v2Fl965g6h30DKtR9zqGG7XuuGHx4JiMTP0gXccZUF3I7vVi20WwQR6zJ0Dh13Z0zJLVdGqeJaU7EqDU1jtJMZsUm0RQ+XiEqJdbQsCqCh4wuOWMBay5wBSEARS16aXeZffW2T33l9l5999hafvLFLLKcgiTdHF/mj2Q1UjeTFotTKQwBQ3sTuiLt3pCnv7Hs6AvNEOU8cSGYOtSgNgSkFk/0xm+2YXlBag1CU0IaM5Drm5RLALS9mx5EzolUk5EE5TotSiOGhx+/cucrXvrLBD1ze4/PXdliLI35t/AO8tnaDkimuisL7LoP3HIEHY10VQb1jVOKoJzTIAvYa5FJ3Z5e7dw+YxEC/DCQPNKZ5YsSOenqGxBrAJJMvXY5NIWiAJCRrscYRh2EZmLHB722v8ZV3LqLtCROZEZ/dJW2dR1KTP3cO45cJ0xIkZ4noewf9kQU3e6+JUDMx8YCQwYdv78LOPiIllfY5SZGJBVyUoAFVzb8IZTA2VktEDbOczTUEBGhbYrVVFWDJwihyxkWESK9GJG4TltcIhr4i9/Ejo8h9DETjPDXwgLvC0e6aGZ05pgIvn+A3tlDQ4HHoitXCh06a5tEPR2hIaC9AlFlNKpxz8cipYSIY97ygcsFj1++xOh4xuu39nhrf0Yo19AQSQJ4wNUBxcvzMDvCXvw28olPw6CHpbojRSzI3cNwgfipOBMXAkcHhWRBFk7rnyC4a+bggEfBRyN0+zYRQUKBEDvmBsmEenKXqxuB53/4ac5fOM+ff+stvvn6PlLEMwyyScJTV9b4hX/8Oa5f2qKqGvbvHvLHf/k9/vvvv8z+1Cl6Je6CqHTnvaDpbyDjPeqXXyJ+/G+ARBIJkZyzgnfhjy0WQpZPXHco4vsDjt0Zshbf3kZmCeIKSlicsNac0k74hz/+DF94/jkuXn0MDZHve/YJfvE//i92DhrKUkmeK0xqG564conHb1wmJaEXCtbXa/7ul76fjz11g3/7S1/l7kmiKArMcgSoRqILTW8T2T+kvn2beO066uk9Q3qTDPLUBAw/Q4rnAqb7qViZw0twDcjxMeHwCNECQomFkOUuAtFG/Pzf+yw/81M/ynCwyqxJVLWxvjrk/MYKllrEOp3AMv/bP5kyGU0QTxzuH1JViaNxwzMfvsrP/fSnaVODm+IumAoeFAkRDX2QHrx9G5tNEM1sslM4FuO+Fyy5sBCBoncvliVCkUu0n1WFJDN0rEXu7CJJoCzwkEMziDKbTfmxT17lRz77LAcnI9yc6u6U8cTY2T3g5HhCCEquH4q5E4Lw3TcO+aX/8ScIQi/2+Mnnn+Tc5hq1OT/0ySf58O+9wivvTBj2CkzApAPtbkjRR8cj7O4e9vg1JDkuktUtPyvgutyvOMZ3y5xJz9BA4smIOD7BQoFrkYESOTdEb3n2o9eREJAQmFXG1/78Ff7oL1/h4GTCJEXKGDHPCzAXVSaV8et/cBNToTfos30047NPX2cwXGHYiwwHq5hNaUXPHGIRR7REJCK7e3D1CqIZW9iCQTxawovujnkGuep2VplzR6xTXTrVSU4O0abFiz4ugnjMkrcYRVDGs8Qrr++wfzThxVd2+MZ332J/XNNaIIawUIFzPGUdOASlPyhZX19jc3ODynvc2q3o94Rp1XB7b0QRAmagoplgQYa0GhGN+MkIG0+R9TWwJlerhfghZ9HyHCO4PzwJLs6NdM0EF6Rp4eR4wQWWhWcBWi144eW7HI+NqknsnbQUq5sMqBiNp1kqE0OaKY9fu8CsMm7vTbCyRNpANakZbAlXLqwS+wWTpuLbr9xm/7ghhIh7pxYveHYEEiIBaY12PIbNTUJqgFyqgz8iEwrEBUy978yfIkJzxzWgTUOYzjoaOm9epFwiXXEK3rg9ZX3DWF/psb5esj+qGc9qWsmcXYgINbdvvYVLD4vrJAu4RqYp8a1Xd3jpjT2KqFQzo54ZMZQZlUqgxTtcYB2UVkRyuDeHx7Sbm0gRCBpwt5zwuj7GKTHys42R+0HDKfZPCGgguRGqKd6kBZgIy6XRAwgcniS+9o1b9MtI1bTMmgQSQQKo5IrT22CUBhlJatERbMVDj6BKa0Y9SwRz1opI6QXaNZJqN2oStYN7QtwRM4IEuLOLHR+Szm9hV68RegFDOuZpi9BfVpEfegSsy6SkhB8dIAdHhPEYaxPmoOYQyBPvYGjhQhDB6sS4qrIiHHpzBWEp/zoSYjeGTtaV3ChBu56dKGXj9JNQSv5bPrNOQEkY7aKz1JU7BK9bbGebuq7w69coV1ceDYXznmSu70sSs4jgbaK9e5fyzi5FndA2IRZwb0EN0wyPFShF6EskiIAEGhdm3vVb53qCGaq50xfbBm8ntHFIq30gol23SDtZ3bWb4Dx8BQKek7VoV+ZaAgnFMC3wGBASOhrRnhwTi0goizNgbq51PBoJqpBmE/TuHrFpcA+4FhiOJsOt7ZqbjmqgECWEQFABT6R0Ongl124RCMkomiN6kx1Km9KEHpUOaHWdqtjAY6/bhICKktQxzz2CRU3vIliFvADS5O6rCqK5SoSU8PEUVhqIsevO+FI/Mv83PrJ5MJkQZlPMHCXiGjEc84R6g1iDa7lQyeaNVlk0MBNhrtl5S9FO6VcHDJpjgjc4zqCd4Rzhfofj/lWO1j4AqqgLaF6A2p1oCelwfXLyuacleE2PlppIkoCoQIJgTjuaYFvtg8r/Eg5Al56ys7XSEpIM96zEqivmBUad5eg0htDHKTBxzDKOaMVptavZcyJtsFptM2iOQGJeKKMrjVkai25o6KEY3ilIYk6LkIIjtJgZrQmKEdOElTiijC27swga5x1FklsW4jtKfm+n+CwbfCD1FTQWS8BBFnAyJVgfGmZjTlIfD4HkkZqEumNiJOm6+jLvuEZUIuLKBso5VQoRVkKghzKTlr8KBcdzcUPmBotc9lqMrMoJQqJgTGH7fPhaYjwz3h4rodDFJmo3Q+kVD9/+h+eATIKkKDodbe6syB9am1Ko8cz1yDduHjJJBaJ9WrHORZLxs6pmXZFc7ob9dX4sVHyk7HM+CtGdniiqWTv4Zd3keziFe1er8/mXrsvsKXeNijQh1nd54krLjz63yX/7wwNaAsHJjNEdWidoJBRxbkh49wXwM711x4sC0YyysgiSKazHwN2R8InHetwYTvnfLx0ySmtE+rQSMQn5F+s2MkdD6m/xqaLmQ9oy63YXhEDLrFewz2ruUIujpC7RCW6Zr6q39GxErz3gxoWGf/D5c0xr451jJSiY1zkDeUJo0LJANXTUT3JJusf1ckYSC+Q6zhzp9Uro95G2yYMwwwyiBA5myvbejJ/81BZ//5PGY/GIXjph4DOipwyX3bEkpJSbGvvS43d1g9ojq+IMEDb6gWGvxx+Fy7zqkdLSGTuGd0m08Cmr6YAN2+X7bjT87Bcv8MyNAd/bnnBShU5U9g4YOaaga0MkPLp3EOdnXDOj6bpEXYIoCmxrC+4eotZ2ro2Ys7EqL29XKAV/89NXeOzSMf/3mzO+u9OikqiD0VKSBNw0M0Ax/kAGiBpfCIktb2lDjxfSkN9o+9RpincujdxYzlWkn1rK+ojLwymf/eiQH352kwvnAgfHFa9ut5hHChy3HDWeGqTXQ89t4m45K8xJmGeVaE4B4jxJiclZECRZMvGtc6RBiVQzPGYKqhgalO3DlsOTluvn1/jUxwY8ceWEr3/nmK+/esytkynjtiCFHhaGGeq6Mxbl/3iPb0vDZtGjmii7CUY0GTNI5vAiRmxm9G3GRlnzzJPKD378Mk89sUYPp/HEze2K777V0guRQKL1rFe6t8RLl9HB4IzOsZwNpYvy+CjhyM2w4QC5cpHw2huoJkTyeSuDcly1vLY74YNPXiJpwZWrPX764gaf+dgJL71+wkvvzHj1zpQ70zFTL0haYBppEHaSstN4jiaz3POzFjUj0rASa66uGE9fC3z8yXN85IPnWR2W1G0iWUWqjb94eUzVFmwMe8w6pNnMKmRliF68eM/kH5zrY+5JdZ3XeWtiESZQEmivXIadXbRKFEHpx0hfhVj1ubkzoW4bymGBhQIp+tx4Yo3r12Z8bjTmzs6YN7Yr3tyreeewYn8iHFdQtWGB8ApxBj1jrQfnBoEr55Qbl1b44NUhly6s0R8OMFHaeXM2KJPxjO29Cf1+STmIXNraYvv2XSb1jKpXkhSinWW13CsJiJz6Ax7qEehAytyTdH5rg/VByfHeLhIi+8czqmlDf0Wz2U27dnh/lfX+ChvnE099ZEYzq5mdVJxMZowmxmTa0rYZIvfLwGBYMBj2GAxLhsOCXq+HFD1MFLdMKpRMy91bmromuXWKVCJooNeLTKeCNU0WR8o+Yd4IeUgkxCV4fMrOlmQOU/DRFKlmEEsGvUAMDm64QmNG21Fk7drodH4fF0U04P1AKIesrRmrZPqaZahOuFLBVU8bnZ3+n5NyjkRVyRBYBJJQRmejn/BDo6pqTm7fJqXc+EyppZqOiesbEGQuCj1AGVvKAfc2EeZyVc6qjtEQpGD3zj69mIUET0YvJNB2rhzk3qFp5/UDupKYhcpMm7PnYEls7JKeLel96kvF0Lu2WucHMDN6ZcmHN1teeHvEyDdJTUVjGY67BlziWRPnssW30z/kUc3ReTtNHVK/nxNKO6ERxVunp8KKz3hspSGqQLLOB3jq+tSuf7jk7l2WW+8xHgjyAKehSIa3czOk4iQMDfD4lQHrL+7zziRQhOxPSm1LM7hIGKwsXKqPwgGLvsB92nlnmnID1tdozl+kqSpSPaZtpxxXI4Y65fFLQ6IKZgmbk6l5P2F+vKzrzogt/fqpvVRYssB6ltmwzq5n3e5bRodYbp6aceHcGhfXA5PpiMl0wqyaUvUGhEuXGawO87LLA1yPdtrviA8KjbN9daOMBdUTTzIbz7DjuwR1pk3NcCWxtVrQpoZkiWABV+s4QBZSkXBqTPC5LjTvz/s9xks7ZaWnNvCsA3gOb7NESglzIxbw1AfP84fhPJPUYMWAuLFFb3UF1djZ885IIQs3jch78AnmRGEEN4rVFfzjT9PcepM0OsBEOVqrmdUtXtekaoZpyCxSdSnrJO434N5Lz/yhhpy5jd/NMG+wtoY2kRqnntXsxXXih55ihQY8doLt3MtydoHd7/+uKISuU2MPOSOZBZaArK3iT38EaY2eKm/Xx3xr9CLXpxO0LAgxEHWAiSAhZ3fxLhmKdJZ8EO1gN9p5fjrHsp9KsjJndZ3OkFLCmoTVM1I1IU1rbu+3fNsuYyErTaYJt5jbZw+wzp5Rvuc+wflmPAozyfyYeg5fidna2vbW+J/Tx/nYwas8O5hhkxn4FlYOCYUhIWb31z2mek/3h3dnyDl9rXt2sScjpQZrW5iNCZMd+rMjwuyIV8eP8ZZuZom0S8AL3/V7dIxE5NQnqMi7v1dO/f9JA+uDiifL77DROMmG0J7HBx8i9S+hRQSP2RVC6BJct/mLw7mcc9Jid8wS5ik/1hOoRvTGN5HqLUgTNFR87vyYX9v7BLu+ShBI3nV8ya7092Kcju5+elbcH+QXO1shXDvLmqKp5ecv/ymPbezRyArBp1Dt4fUuVj1Ls3o9u8M0EjR2WV47onX/sZ9bbtzajD7NaNopTO5Szm6hza1clwunTSXPrW/zxfF3+ZXp51jpco2Qafh7NUu+b6dxPgTGzALPhVt8duUtTAeZTs8redpDj/+M2XRMu3qdUA5QzQaKuSy+MF4sVwEHt0RKDZ5aqqqiGe+wWd2iCDtQGq6dpyM4lM7nBy/x65PnqKX4/2CSeoDv3rruryx06By9TXI+3b/JStnQ0DvtEnXqs9gJcvQCR/sn+PoH6fd7BI1oiBA0mybvMWAmNyy10NbMqprR/h3W29coVo6QUhYt8fm7jMjjgyO2wpg37TyFdqq03I/8HnQUsh7gGbEtxPaH+AUX0Fag9UC0hqeKnXwDy9tOijo1WIgIhYwY336B7Zs7DC98kNWVNfp9RYuys9J2JMWzkpPMGNWJg3HF+O6brEy/x8VrnnOJRHBD3bqbBELTQk8atvyE17hI2Vk9ZBkAPQLnAMTQ7bI/8Pw/oFJ7Z41r20yZ25pRo5QhgiV6ZV4lM8McCsbcfecmv/HigGpoXFkPrPZLhmVBWShBAu5O1TrHs4bdScWbxy3Pp1+5vEJEkqSB9RqzGFa91FNjKZGWRizesjx4SF1OKa30s+t8q7syrskwEUVWG4aLu4NdB9ypr3cXVCyZsbJ8Qm/a5d5frhN8obQU9q6YVhavskkuaFxu9ngqycX+OPDAfXhDN0WJFS526t6Bu9kS47h3nBQXuXyUZ9L433Or1aIOEGdZlbiQagnRjsY8pu7H+DF/QLWTmgUtCwJsUBFH3GNxnMv8v6+gN9X+x+E0cygp4nfOniCvZcGfHJ9n2uDGZtyzOW6BY3cnZb8+c6Ar9zq82rdJ24U9HTJqihL2p9nU2a24QTaWHJiLf/58AovvDzi+YMRH96qKPslu9UK+/WAt6eBm9WQbx+dw/sDYtEjlCWikcJzGfQl1Xfud8pKX1z4hOQzX/5Vd/dTwvIeSoeZ0dQzvJllLcCNSCJixM6eNKtbqtq7umyIWec6nXuQWajPOVwdZGqbdCDHXx1C13fYNyAxuwu0bpCxwe5W9RfoVo5z2BY4hg6m0I1YrW3wnT9AiEWpNazjmBGL+akO2tahkfb6NoWOljNipB3N6jkXifV8gXEpcVRVcpeHy8CPc9qbE5k3dVHhQKnJF+CsEVo+4LWZtK8dENNFKsqzr/5F6w2+1SjY3b9Ms9c3GRU1ZRhwKA35gvPfoD9/bt857VbMOyxs7vP2kqfa+dWeaxX8s0Xvw3Fk0zqlpWyx0mTWCmcm5NIwHm6rNmo9rg5XGHs6++GA5acY2cuC+cBSyjJvtbcIsfn155k6UqddtZMW3zaKSec31p0JBQ09Yx1n/GlH/9bfPNb36Le2+Wf/tAP8vYbN1lfW8PkMnWbuHTxEhe3tkjVlOOizzMfe4q7R2PGVc0XP/scG4M+IQbu7u6REly+eJ7f+vp3iO78/E/9BG/d3ec/vdqQvEI+86//i8935uzF6Gx/O22e+n0Xpx91d/F+6829d07n13UX17KpRSlf+G0+Kie8nQpOLj/F3/7QJr/16gnn1oc0dcWsqhBJqMRMyQcrlEXB/smYlaIgpcRwZUBVNUynM2IQVldWaJs2b1Ys8HrKdPMaDNaQT335V33eMmK5/57h1mKH5gTF77PS+z1QzpeECFm+iHOfX+/MPd5OR2R8QDUa0+v18OEqs5MR/QuPYalBQreolrO0imLJSObEGLFkmCopJZR8j0kkZHNm5+VzS4hCIRA7g+8iCTlnr8Y5dK2yLvmpLS4wn26nnkWSZp2MJYsTJEuuTSCbnBbyu54tMRuX6Z/LKpKkxMbKOtbUXYf5ms8FysJIpSBbNgQJ3miF0J+qTvBW9COXuM5qsVAs8Pk/wFR2lBTmizHsAAAAABJRU5ErkJggg=="
+-- ============ THEME: ĐỔI MÀU TOÀN BỘ MENU (gate + menu script gốc) ============
+-- Sửa màu dưới đây là toàn bộ UI đổi theo. Tông tím galaxy phát sáng
+local THEME = {
+    Accent  = Color3.fromRGB(174, 72, 255),  -- tím galaxy phát sáng
+    Accent2 = Color3.fromRGB(255, 75, 220),  -- hồng tím nebula
+    Bg      = Color3.fromRGB(18, 8, 38),     -- nền tím vũ trụ tối
+    Text    = Color3.fromRGB(245, 228, 255), -- chữ trắng tím
+}
+
 
 local function notify(text, duration)
     pcall(function()
@@ -127,22 +134,30 @@ local function applyOverlay(root)
         end
     end)
     -- Đè avatar/logo của script gốc bằng avatar aThuan
+    -- CHỈ đè avatar/logo, KHÔNG đè icon trái ác quỷ (fruit icon):
+    --  - theo tên: teddy / logo / avatar (bỏ "icon" vì icon trái ác quỷ
+    --    trong menu script gốc cũng tên "Icon" -> bị đè nhầm thành avatar)
+    --  - theo ảnh: rbxthumb loại Avatar/HeadShot (ảnh nhân vật) hoặc asset
+    --    cũ 18782762381 của Teddy; rbxthumb type=Asset là icon item -> giữ nguyên
     pcall(function()
         for _, obj in ipairs(root:GetDescendants()) do
             if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
                 local n = string.lower(obj.Name or "")
-                if string.find(n, "teddy") or string.find(n, "logo") or string.find(n, "avatar") or string.find(n, "icon") then
+                if string.find(n, "teddy") or string.find(n, "logo") or string.find(n, "avatar") then
                     obj.Image = avatarAssetId
                     obj.ImageTransparency = 0
+                else
+                    -- Đè avatar roblox của script gốc (ảnh nhân vật, không phải icon item)
+                    pcall(function()
+                        local img = tostring(obj.Image or "")
+                        if string.find(img, "rbxassetid://18782762381", 1, true)
+                            or string.find(img, "rbxthumb://type=Avatar", 1, true)
+                            or string.find(img, "rbxthumb://type=HeadShot", 1, true) then
+                            obj.Image = avatarAssetId
+                            obj.ImageTransparency = 0
+                        end
+                    end)
                 end
-                -- Đè luôn mọi avatar roblox (rbxthumb) của script gốc
-                pcall(function()
-                    local img = tostring(obj.Image or "")
-                    if string.find(img, "rbxthumb", 1, true) or string.find(img, "rbxassetid://18782762381", 1, true) then
-                        obj.Image = avatarAssetId
-                    obj.ImageTransparency = 0
-                    end
-                end)
             end
             -- Đè link Discord cũ của script gốc bằng link mới
             if obj:IsA("TextLabel") or obj:IsA("TextButton") then
@@ -185,16 +200,9 @@ task.spawn(function()
         task.wait(2)
     end
 end)
-task.spawn(function()
-    for _, root in ipairs(getOverlayRoots()) do
-        pcall(function()
-            root.DescendantAdded:Connect(function(desc)
-                task.wait(0.1)
-                applyOverlay(desc)
-            end)
-        end)
-    end
-end)
+-- Bỏ listener DescendantAdded: script gốc load UI hàng loạt, listener gọi
+-- applyOverlay trên TỪNG instance mới -> spam quét làm đứng input. Vòng poll
+-- 2s bên trên vẫn đủ đè UI mới nên không cần listener nữa.
 
 -- ============ HỦY BẢNG KEY THỨ 2 CỦA SCRIPT GỐC ============
 keyPassed = false -- cờ: true khi đã vào script chính -> ngừng destroy UI
@@ -243,7 +251,7 @@ local conn = nil
 local Frame = Instance.new("Frame")
 Frame.Size = UDim2.new(0, 420, 0, 360)
 Frame.Position = UDim2.new(0.5, -210, 0.5, -180)
-Frame.BackgroundColor3 = Color3.fromRGB(12, 7, 28)
+Frame.BackgroundColor3 = THEME.Bg
 Frame.BorderSizePixel = 0
 Frame.Parent = ScreenGui
 
@@ -269,28 +277,108 @@ UICorner.Parent = Frame
 
 -- Outer glow tím tạo chiều sâu cho khung kính thiên hà
 local OuterGlow = Instance.new("UIStroke")
-OuterGlow.Color = Color3.fromRGB(125, 75, 255)
-OuterGlow.Thickness = 6
-OuterGlow.Transparency = 0.78
+OuterGlow.Color = THEME.Accent
+OuterGlow.Thickness = 8
+OuterGlow.Transparency = 0.62
 OuterGlow.Parent = Frame
 
 local UIStroke = Instance.new("UIStroke")
-UIStroke.Color = Color3.fromRGB(190, 135, 255)
-UIStroke.Thickness = 2.5
-UIStroke.Transparency = 0.08
+UIStroke.Color = THEME.Accent2
+UIStroke.Thickness = 2.8
+UIStroke.Transparency = 0.03
 UIStroke.Parent = Frame
 
 local UIGradient = Instance.new("UIGradient")
 UIGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 10, 52)),
-    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(65, 22, 112)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 8, 42)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 5, 35)),
+    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(83, 24, 135)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 7, 48)),
 })
 UIGradient.Transparency = NumberSequence.new({
     NumberSequenceKeypoint.new(0, 0.1),
     NumberSequenceKeypoint.new(1, 0.25),
 })
 UIGradient.Parent = Frame
+
+-- ===== HIỆU ỨNG NGÔI SAO BĂNG RƠI TRONG BẢNG MENU =====
+-- Sao băng bay chéo xuống trái, đuôi mờ dần, spawn ngẫu nhiên liên tục.
+-- Tự dừng khi gate bị destroy sau khi nhập key thành công.
+do
+    Frame.ClipsDescendants = true -- sao chỉ rơi trong phạm vi bảng
+
+    local function spawnShootingStar()
+        local container = Instance.new("Frame")
+        container.Name = "ShootingStar"
+        container.Size = UDim2.new(0, 48, 0, 48)
+        container.BackgroundTransparency = 1
+        container.ZIndex = 2 -- trên nền Frame (1), dưới chữ/nút (trở lên)
+        container.Parent = Frame
+
+        -- đầu sao sáng (nằm ở tâm container)
+        local headSize = math.random(2, 4)
+        local head = Instance.new("Frame")
+        head.Name = "ShootingStar"
+        head.Size = UDim2.new(0, headSize, 0, headSize)
+        head.Position = UDim2.new(0.5, -headSize / 2, 0.5, -headSize / 2)
+        head.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        head.BorderSizePixel = 0
+        head.ZIndex = 2
+        head.Parent = container
+        local headCorner = Instance.new("UICorner")
+        headCorner.CornerRadius = UDim.new(1, 0)
+        headCorner.Parent = head
+        local headGlow = Instance.new("UIStroke")
+        headGlow.Color = Color3.fromRGB(230, 190, 255)
+        headGlow.Thickness = 1.5
+        headGlow.Transparency = 0.2
+        headGlow.Parent = head
+
+        -- đuôi sao băng: kéo dài về phía sau đầu sao, mờ dần về phía đuôi
+        local tailLen = math.random(26, 44)
+        local tail = Instance.new("Frame")
+        tail.Name = "ShootingStar"
+        tail.Size = UDim2.new(0, tailLen, 0, 2)
+        tail.Position = UDim2.new(0, 24 - tailLen, 0, 23)
+        tail.BackgroundColor3 = Color3.fromRGB(230, 190, 255)
+        tail.BorderSizePixel = 0
+        tail.ZIndex = 2
+        tail.Parent = container
+        local tailCorner = Instance.new("UICorner")
+        tailCorner.CornerRadius = UDim.new(1, 0)
+        tailCorner.Parent = tail
+        local tailGrad = Instance.new("UIGradient")
+        tailGrad.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),   -- đầu xa nhất: mờ tít
+            NumberSequenceKeypoint.new(1, 0),   -- sát đầu sao: sáng nhất
+        })
+        tailGrad.Parent = tail
+
+        -- hướng rơi: chéo xuống trái, chậm lại để mắt kịp theo dõi
+        local startX = math.random(40, 380)
+        local startY = -24
+        local dx = -math.random(30, 70)
+        local dy = math.random(180, 260)
+        container.Rotation = math.deg(math.atan2(dy, dx))
+        container.Position = UDim2.new(0, startX, 0, startY)
+
+        local tween = TweenService:Create(
+            container,
+            TweenInfo.new(math.random(120, 180) / 100, Enum.EasingStyle.Linear),
+            { Position = UDim2.new(0, startX + dx, 0, startY + dy) }
+        )
+        tween.Completed:Connect(function()
+            container:Destroy()
+        end)
+        tween:Play()
+    end
+
+    task.spawn(function()
+        while ScreenGui.Parent do
+            spawnShootingStar()
+            task.wait(math.random(40, 120) / 100)
+        end
+    end)
+end
 
 -- Avatar aThuan: overlay + fallback avatar hình sao nếu không có ảnh
 local AvatarFrame = Instance.new("Frame")
@@ -322,7 +410,7 @@ end)
 local AvatarStar = Instance.new("Frame")
 AvatarStar.Size = UDim2.new(0, 58, 0, 58)
 AvatarStar.Position = UDim2.new(0.5, -29, 0.5, -29)
-AvatarStar.BackgroundColor3 = Color3.fromRGB(90, 40, 180)
+AvatarStar.BackgroundColor3 = Color3.fromRGB(135, 45, 220)
 AvatarStar.BackgroundTransparency = 0.1
 AvatarStar.BorderSizePixel = 0
 AvatarStar.Visible = false
@@ -331,7 +419,7 @@ local AvatarStarCorner = Instance.new("UICorner")
 AvatarStarCorner.CornerRadius = UDim.new(1, 0)
 AvatarStarCorner.Parent = AvatarStar
 local AvatarStarStroke = Instance.new("UIStroke")
-AvatarStarStroke.Color = Color3.fromRGB(255, 215, 0)
+AvatarStarStroke.Color = Color3.fromRGB(255, 105, 235)
 AvatarStarStroke.Thickness = 2
 AvatarStarStroke.Parent = AvatarStar
 local AvatarStarText = Instance.new("TextLabel")
@@ -355,7 +443,7 @@ AvatarCorner.CornerRadius = UDim.new(1, 0)
 AvatarCorner.Parent = Avatar
 
 local AvatarStroke = Instance.new("UIStroke")
-AvatarStroke.Color = Color3.fromRGB(180, 120, 255)
+AvatarStroke.Color = THEME.Accent2
 AvatarStroke.Thickness = 2
 AvatarStroke.Parent = Avatar
 
@@ -364,16 +452,16 @@ Title.Size = UDim2.new(1, 0, 0, 44)
 Title.Position = UDim2.new(0, 0, 0, 84)
 Title.BackgroundTransparency = 1
 Title.Text = CONFIG.GateTitle
-Title.TextColor3 = Color3.fromRGB(230, 220, 255)
+Title.TextColor3 = THEME.Text
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 26
 Title.Parent = Frame
 
 local TitleGradient = Instance.new("UIGradient")
 TitleGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 150, 255)),
+    ColorSequenceKeypoint.new(0, THEME.Accent2),
     ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 100, 255)),
+    ColorSequenceKeypoint.new(1, THEME.Accent),
 })
 TitleGradient.Parent = Title
 
@@ -382,7 +470,7 @@ Subtitle.Size = UDim2.new(1, 0, 0, 22)
 Subtitle.Position = UDim2.new(0, 0, 0, 128)
 Subtitle.BackgroundTransparency = 1
 Subtitle.Text = "✦ Nhập key để vào aThuan BloxFruit ✦"
-Subtitle.TextColor3 = Color3.fromRGB(180, 160, 220)
+Subtitle.TextColor3 = Color3.fromRGB(220, 170, 255)
 Subtitle.Font = Enum.Font.Gotham
 Subtitle.TextSize = 14
 Subtitle.Parent = Frame
@@ -390,11 +478,11 @@ Subtitle.Parent = Frame
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(1, -60, 0, 42)
 KeyBox.Position = UDim2.new(0, 30, 0, 160)
-KeyBox.BackgroundColor3 = Color3.fromRGB(19, 11, 39)
+KeyBox.BackgroundColor3 = Color3.fromRGB(23, 10, 45)
 KeyBox.Text = ""
 KeyBox.PlaceholderText = "Nhập key của bạn..."
 KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-KeyBox.PlaceholderColor3 = Color3.fromRGB(120, 100, 160)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(190, 135, 235)
 KeyBox.Font = Enum.Font.Gotham
 KeyBox.TextSize = 15
 KeyBox.Parent = Frame
@@ -404,7 +492,7 @@ UICorner2.CornerRadius = UDim.new(0, 15)
 UICorner2.Parent = KeyBox
 
 local UIStroke2 = Instance.new("UIStroke")
-UIStroke2.Color = Color3.fromRGB(160, 110, 245)
+UIStroke2.Color = THEME.Accent
 UIStroke2.Thickness = 1.5
 UIStroke2.Parent = KeyBox
 
@@ -420,8 +508,8 @@ CheckBtn.Parent = Frame
 
 local CheckGradient = Instance.new("UIGradient")
 CheckGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(160, 60, 255)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 20, 200)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 75, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(105, 35, 220)),
 })
 CheckGradient.Parent = CheckBtn
 
@@ -449,7 +537,7 @@ BottomRow.Parent = Frame
 local function makeMiniBtn(text, accent)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0.485, 0, 1, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(30, 18, 55)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 13, 55)
     btn.Text = text
     btn.TextColor3 = accent
     btn.Font = Enum.Font.GothamBold
@@ -464,7 +552,7 @@ local function makeMiniBtn(text, accent)
     s.Transparency = 0.4
     s.Parent = btn
     btn.MouseEnter:Connect(function()
-        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(45, 28, 80)}):Play()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(75, 30, 110)}):Play()
     end)
     btn.MouseLeave:Connect(function()
         TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(30, 18, 55)}):Play()
@@ -472,11 +560,11 @@ local function makeMiniBtn(text, accent)
     return btn
 end
 
-local GetKeyBtn = makeMiniBtn("🔑 LẤY KEY", Color3.fromRGB(225, 170, 255))
+local GetKeyBtn = makeMiniBtn("🔑 LẤY KEY", THEME.Accent2)
 GetKeyBtn.Parent = Frame
 GetKeyBtn.Size = UDim2.new(0.5, -35, 0, 42)
 GetKeyBtn.Position = UDim2.new(0.5, 5, 0, 212)
-local DiscordBtn = makeMiniBtn("💬 DISCORD", Color3.fromRGB(190, 150, 255))
+local DiscordBtn = makeMiniBtn("💬 DISCORD", THEME.Accent)
 DiscordBtn.Size = UDim2.new(1, 0, 1, 0)
 
 local function copyText(txt)
@@ -606,3 +694,390 @@ conn = KeyBox.FocusLost:Connect(function(enterPressed)
 end)
 
 notify("aThuan BloxFruit đã sẵn sàng! Nhập key để vào script", 5)
+
+-- ============ APPLY THEME LÊN BẢNG KEY GATE ============
+do
+    Frame.BackgroundColor3 = THEME.Bg
+    OuterGlow.Color = THEME.Accent
+    UIStroke.Color = THEME.Accent
+    UIStroke2.Color = THEME.Accent
+    KeyBox.BackgroundColor3 = THEME.Bg
+    KeyBox.PlaceholderColor3 = THEME.Accent
+    CheckBtn.BackgroundColor3 = THEME.Accent
+    pcall(function()
+        local g = Frame:FindFirstChildOfClass("UIGradient")
+        if g then
+            g.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, THEME.Bg),
+                ColorSequenceKeypoint.new(0.5, THEME.Accent),
+                ColorSequenceKeypoint.new(1, THEME.Bg),
+            })
+            g.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.15),
+                NumberSequenceKeypoint.new(0.5, 0.55),
+                NumberSequenceKeypoint.new(1, 0.15),
+            })
+        end
+    end)
+    pcall(function()
+        local g = CheckBtn:FindFirstChildOfClass("UIGradient")
+        if g then
+            g.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, THEME.Accent),
+                ColorSequenceKeypoint.new(1, THEME.Bg),
+            })
+        end
+    end)
+    for _, obj in ipairs(Frame:GetDescendants()) do
+        if obj:IsA("UIStroke") then
+            obj.Color = THEME.Accent
+        elseif obj:IsA("TextLabel") or obj:IsA("TextButton") then
+            if obj.TextColor3 ~= Color3.fromRGB(255, 255, 255) then
+                obj.TextColor3 = THEME.Text
+            end
+        end
+    end
+end
+
+-- ============ THIÊN HÀ CHO MENU: NỀN GALAXY + VIỀN PHÁT SÁNG + SAO ============
+-- Trang trí nằm trên lớp riêng (tên aThuanGalaxy), không chặn bấm nút của menu.
+do
+    local DO_TRONG = 0.45 -- độ trong của các ô trong menu (0 = đặc, 1 = trong suốt)
+    local hubGuis = {}
+
+    local function listScreenGuis()
+        local found = {}
+        for _, root in ipairs(getOverlayRoots()) do
+            pcall(function()
+                for _, obj in ipairs(root:GetDescendants()) do
+                    if obj:IsA("ScreenGui") then found[obj] = true end
+                end
+            end)
+        end
+        return found
+    end
+
+    -- ===== ĐỔI MÀU TÍM (chừa công tắc / ô tick) =====
+    local function isPurple(c)
+        local h, s = c:ToHSV()
+        return s > 0.15 and h >= 0.50 and h <= 0.83
+    end
+
+    local done = {}
+    local function paint(obj)
+        local box = obj
+        while box and not box:IsA("GuiObject") do box = box.Parent end
+        if not box or box.AbsoluteSize.X == 0 then return end
+        done[obj] = true
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+            if isPurple(obj.TextColor3) then obj.TextColor3 = THEME.Text end
+        end
+        local size = box.AbsoluteSize
+        if size.X <= 80 and size.Y <= 45 then return end -- công tắc / ô tick giữ màu gốc
+        if obj:IsA("Frame") or obj:IsA("ImageLabel") or obj:IsA("ScrollingFrame") then
+            if isPurple(obj.BackgroundColor3) then obj.BackgroundColor3 = THEME.Bg end
+        elseif obj:IsA("UIStroke") then
+            if isPurple(obj.Color) then obj.Color = THEME.Accent end
+        elseif obj:IsA("UIGradient") then
+            local pts = obj.Color.Keypoints
+            local changed = false
+            for i, kp in ipairs(pts) do
+                if isPurple(kp.Value) then
+                    pts[i] = ColorSequenceKeypoint.new(kp.Time, THEME.Accent)
+                    changed = true
+                end
+            end
+            if changed then obj.Color = ColorSequence.new(pts) end
+        end
+    end
+
+    -- ===== HÀM PHỤ =====
+    local function frame(parent, z, props)
+        local f = Instance.new("Frame")
+        f.Name = "aThuanGalaxy"
+        f.BorderSizePixel = 0
+        f.BackgroundTransparency = 1
+        f.ZIndex = z
+        for k, v in pairs(props or {}) do f[k] = v end
+        f.Parent = parent
+        return f
+    end
+
+    local function round(obj, radius)
+        local c = Instance.new("UICorner")
+        c.CornerRadius = radius
+        c.Parent = obj
+    end
+
+    local function stroke(obj, thickness, transparency, color)
+        local s = Instance.new("UIStroke")
+        s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        s.Thickness = thickness
+        s.Transparency = transparency
+        s.Color = color
+        s.Parent = obj
+        return s
+    end
+
+    local function loop(obj, seconds, goal, style, reverses, startDelay)
+        local info = TweenInfo.new(seconds, style or Enum.EasingStyle.Sine,
+            Enum.EasingDirection.InOut, -1, reverses ~= false, startDelay or 0)
+        TweenService:Create(obj, info, goal):Play()
+    end
+
+    local function colors(list)
+        local pts = {}
+        for i, c in ipairs(list) do
+            pts[i] = ColorSequenceKeypoint.new((i - 1) / (#list - 1), c)
+        end
+        return ColorSequence.new(pts)
+    end
+
+    local function spawnStar(sky)
+        local w, h = math.floor(sky.AbsoluteSize.X), math.floor(sky.AbsoluteSize.Y)
+        if w < 100 or h < 100 then return end
+        local box = frame(sky, 50, { Size = UDim2.fromOffset(48, 48) })
+        local head = frame(box, 50, {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(3, 3),
+            BackgroundColor3 = Color3.new(1, 1, 1),
+            BackgroundTransparency = 0,
+        })
+        round(head, UDim.new(1, 0))
+        stroke(head, 1.5, 0.2, Color3.fromRGB(230, 190, 255))
+        local len = math.random(26, 44)
+        local tail = frame(box, 50, {
+            Position = UDim2.fromOffset(24 - len, 23),
+            Size = UDim2.fromOffset(len, 2),
+            BackgroundColor3 = Color3.fromRGB(230, 190, 255),
+            BackgroundTransparency = 0,
+        })
+        local fade = Instance.new("UIGradient")
+        fade.Transparency = NumberSequence.new(1, 0)
+        fade.Parent = tail
+
+        local x = math.random(60, w - 20)
+        local y = math.random(-24, math.max(0, h - 260))
+        local dx, dy = -math.random(30, 70), math.random(180, 260)
+        box.Rotation = math.deg(math.atan2(dy, dx))
+        box.Position = UDim2.fromOffset(x, y)
+        local tween = TweenService:Create(box,
+            TweenInfo.new(math.random(120, 180) / 100, Enum.EasingStyle.Linear),
+            { Position = UDim2.fromOffset(x + dx, y + dy) })
+        tween.Completed:Connect(function() box:Destroy() end)
+        tween:Play()
+    end
+
+    -- ===== TÌM KHUNG MENU QUA DÒNG TIÊU ĐỀ =====
+    local function findWindow()
+        local screen = workspace.CurrentCamera.ViewportSize
+        for _, root in ipairs(getOverlayRoots()) do
+            for _, label in ipairs(root:GetDescendants()) do
+                if (label:IsA("TextLabel") or label:IsA("TextButton"))
+                    and string.find(label.Text, "aThuan BloxFruit", 1, true)
+                    and not label:FindFirstAncestorOfClass("ScrollingFrame") then
+                    local gui = label:FindFirstAncestorOfClass("ScreenGui")
+                    if gui and gui.Name ~= "aThuanGate" and gui.Name ~= "RobloxGui" then
+                        local node = label.Parent
+                        while node and node:IsA("GuiObject") do
+                            local s = node.AbsoluteSize
+                            if s.X >= 300 and s.Y >= 180 then
+                                if (s.X < screen.X * 0.95 or s.Y < screen.Y * 0.95)
+                                    and node:FindFirstChildWhichIsA("ScrollingFrame", true) then
+                                    return node, gui
+                                end
+                                break
+                            end
+                            node = node.Parent
+                        end
+                    end
+                end
+            end
+        end
+        return nil
+    end
+
+    -- ===== VẼ NỀN THIÊN HÀ + VIỀN =====
+    local function decorate(win, gui)
+        for _, old in ipairs(gui:GetChildren()) do
+            if old.Name == "aThuanGalaxy" then old:Destroy() end
+        end
+        local corner = win:FindFirstChildOfClass("UICorner")
+        local radius = corner and corner.CornerRadius or UDim.new(0, 14)
+
+        local probe = frame(gui, 0, { Size = UDim2.fromOffset(100, 100) }) -- đo toạ độ
+        local back = frame(gui, 0)   -- sau menu
+        local front = frame(gui, 50) -- trên menu (viền + sao băng)
+
+        -- quầng sáng tím "thở" quanh menu
+        for _, g in ipairs({ { 5, 0.45, 0.7 }, { 11, 0.72, 0.87 }, { 18, 0.86, 0.95 } }) do
+            local halo = frame(back, 0, { Size = UDim2.fromScale(1, 1) })
+            round(halo, radius)
+            local s = stroke(halo, g[1], g[2], Color3.fromRGB(165, 70, 255))
+            loop(s, 1.8, { Transparency = g[3] })
+        end
+
+        -- nền vũ trụ
+        local space = frame(back, 0, {
+            Size = UDim2.fromScale(1, 1),
+            BackgroundColor3 = Color3.new(1, 1, 1),
+            BackgroundTransparency = 0.04,
+            ClipsDescendants = true,
+        })
+        round(space, radius)
+        local grad = Instance.new("UIGradient")
+        grad.Color = colors({
+            Color3.fromRGB(10, 4, 28), Color3.fromRGB(58, 14, 108), Color3.fromRGB(120, 28, 150),
+            Color3.fromRGB(34, 32, 120), Color3.fromRGB(8, 4, 24),
+        })
+        grad.Rotation = 20
+        grad.Parent = space
+        loop(grad, 9, { Rotation = 60 })
+
+        -- tinh vân: đám mây mờ trôi chậm
+        local clouds = {
+            { 0.18, 0.22, 220, Color3.fromRGB(230, 60, 230) },
+            { 0.82, 0.30, 260, Color3.fromRGB(70, 110, 255) },
+            { 0.55, 0.88, 240, Color3.fromRGB(160, 60, 255) },
+        }
+        for _, c in ipairs(clouds) do
+            local cloud = frame(space, 0, {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(c[1], c[2]),
+                Size = UDim2.fromOffset(c[3], c[3]),
+            })
+            for i = 1, 5 do
+                local puff = frame(cloud, 0, {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.fromScale(i / 5, i / 5),
+                    BackgroundColor3 = c[4],
+                    BackgroundTransparency = 0.92,
+                })
+                round(puff, UDim.new(1, 0))
+            end
+            loop(cloud, math.random(7, 11), { Position = UDim2.fromScale(c[1] + 0.07, c[2] - 0.06) })
+        end
+
+        -- sao lấp lánh
+        for _ = 1, 55 do
+            local size = math.random(1, 3)
+            local star = frame(space, 0, {
+                Position = UDim2.fromScale(math.random(2, 98) / 100, math.random(2, 98) / 100),
+                Size = UDim2.fromOffset(size, size),
+                BackgroundColor3 = math.random() < 0.7 and Color3.new(1, 1, 1) or Color3.fromRGB(230, 180, 255),
+                BackgroundTransparency = 0,
+            })
+            round(star, UDim.new(1, 0))
+            loop(star, math.random(8, 22) / 10, { BackgroundTransparency = 0.9 }, nil, true, math.random(0, 20) / 10)
+        end
+
+        -- viền galaxy chạy vòng quanh
+        local edge = frame(front, 50, { Size = UDim2.fromScale(1, 1) })
+        round(edge, radius)
+        local line = stroke(edge, 2.5, 0, Color3.new(1, 1, 1))
+        local flow = Instance.new("UIGradient")
+        flow.Color = colors({
+            Color3.fromRGB(150, 60, 255), Color3.fromRGB(255, 80, 230), Color3.fromRGB(90, 170, 255),
+            Color3.fromRGB(200, 100, 255), Color3.fromRGB(150, 60, 255),
+        })
+        flow.Parent = line
+        loop(flow, 4, { Rotation = 360 }, Enum.EasingStyle.Linear, false)
+
+        -- sao băng rơi khắp menu
+        local sky = frame(front, 50, { Size = UDim2.fromScale(1, 1), ClipsDescendants = true })
+        task.spawn(function()
+            while sky.Parent do
+                if front.Visible then pcall(spawnStar, sky) end
+                task.wait(math.random(50, 110) / 100)
+            end
+        end)
+
+        -- các lớp trang trí bám theo menu (kéo, thu nhỏ, ẩn/hiện)
+        local function shown(o)
+            while o and o:IsA("GuiObject") do
+                if not o.Visible or (o:IsA("CanvasGroup") and o.GroupTransparency > 0.9) then return false end
+                o = o.Parent
+            end
+            return true
+        end
+        local link
+        link = RunService.Heartbeat:Connect(function()
+            if not win.Parent or not front.Parent then
+                link:Disconnect()
+                back:Destroy()
+                front:Destroy()
+                probe:Destroy()
+                return
+            end
+            local k = probe.AbsoluteSize.X / 100
+            if k <= 0 then return end
+            local pos = (win.AbsolutePosition - probe.AbsolutePosition) / k
+            local size = win.AbsoluteSize / k
+            local on = shown(win) and size.X > 100
+            for _, layer in ipairs({ back, front }) do
+                layer.Visible = on
+                layer.Position = UDim2.fromOffset(pos.X, pos.Y)
+                layer.Size = UDim2.fromOffset(size.X, size.Y)
+            end
+        end)
+    end
+
+    -- làm các ô lớn trong menu trong hơn để thấy nền thiên hà
+    local glassed = {}
+    local function glass(win)
+        for _, d in ipairs(win:GetDescendants()) do
+            if not glassed[d] and (d:IsA("Frame") or d:IsA("ScrollingFrame")
+                or d:IsA("ImageLabel") or d:IsA("CanvasGroup")) then
+                local s = d.AbsoluteSize
+                if s.X >= 150 and s.Y >= 100 then
+                    glassed[d] = true
+                    if d.BackgroundTransparency < DO_TRONG then d.BackgroundTransparency = DO_TRONG end
+                end
+            end
+        end
+    end
+
+    task.spawn(function()
+        while not keyPassed do task.wait(0.1) end
+        local before = listScreenGuis() -- GUI có sẵn của game, ghi lại trước khi menu hiện
+        local started = os.time()
+        local window, warned
+        while true do
+            local age = os.time() - started
+            if age <= 60 then
+                for gui in pairs(listScreenGuis()) do
+                    if not before[gui] then hubGuis[gui] = true end
+                end
+            end
+            if age >= 3 and (not window or not window.Parent) then
+                window = nil
+                local ok, err = pcall(function()
+                    local win, gui = findWindow()
+                    if win then
+                        decorate(win, gui)
+                        win.BackgroundTransparency = 1
+                        hubGuis[gui] = true
+                        window = win
+                    end
+                end)
+                if not ok and not warned then
+                    warned = true
+                    warn("[aThuan] Lỗi trang trí menu: " .. tostring(err))
+                end
+            end
+            if window then pcall(glass, window) end
+            if age >= 5 then
+                for gui in pairs(hubGuis) do
+                    for _, obj in ipairs(gui:GetDescendants()) do
+                        if not done[obj] and not obj:FindFirstAncestor("aThuanGalaxy") then
+                            pcall(paint, obj)
+                        end
+                    end
+                end
+            end
+            task.wait(1)
+        end
+    end)
+end
